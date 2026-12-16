@@ -86,6 +86,14 @@ tests/
 python -m unittest discover -s tests -v
 ```
 
+## Créditos
+
+- **Controle do Quad Cortex por USB-HID**: [qc-mcp](https://github.com/lexasoft123/qc-mcp), de **lexasoft123** e contribuidores (licença MIT). Foi a engenharia reversa desse projeto que tornou este app possível - a leitura/edição do preset, das cenas e dos parâmetros no aparelho vem dela. Obrigado!
+- **Catálogo de dispositivos**: lista oficial da Neural DSP (<https://neuraldsp.com/device-list>).
+- **Quad Cortex**: marca registrada da Neural DSP Technologies Oy. Este projeto não é afiliado à Neural DSP.
+
+Os avisos completos de licença estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Limites
 
 - A medição usa RMS como aproximação de loudness; o teto de pico protege contra saturação.

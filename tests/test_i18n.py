@@ -64,6 +64,38 @@ class I18nTests(unittest.TestCase):
         self.assertIn(i18n.system_language(), i18n.available())
 
 
+class DataDirsTests(unittest.TestCase):
+    def test_resource_dir_has_catalog(self):
+        from nkqctone import util
+
+        self.assertTrue((util.resource_dir() / "catalog.json").exists())
+
+    def test_app_data_dir_when_frozen_goes_to_localappdata(self):
+        import os
+        import sys
+        from unittest import mock
+
+        from nkqctone import util
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            sys, "frozen", True, create=True
+        ), mock.patch.dict(os.environ, {"LOCALAPPDATA": tmp}):
+            caminho = util.app_data_dir()
+            self.assertEqual(caminho, Path(tmp) / "NKQC Level")
+            self.assertTrue(caminho.is_dir())
+
+    def test_app_data_dir_uses_env_override(self):
+        import os
+        from unittest import mock
+
+        from nkqctone import util
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"NKQCTONE_DATA": tmp}
+        ):
+            self.assertEqual(util.app_data_dir(), Path(tmp))
+
+
 class ThemeTests(unittest.TestCase):
     def test_windows_dark_mode_is_boolean(self):
         from nkqctone.gui import windows_dark_mode
