@@ -3,7 +3,7 @@
 ; Depois compile:           iscc scripts\nkqc-level.iss
 
 #define MyAppName "NKQC Level"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.5.0"
 #define MyAppPublisher "Neuber Koala"
 #define MyAppURL "https://github.com/nbrkoala/nkqc-level"
 #define MyAppExeName "NKQC Level.exe"

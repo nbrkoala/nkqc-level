@@ -27,7 +27,10 @@ CC_TAP_TEMPO = 44
 CC_TUNER = 45
 CC_GIG_VIEW = 46
 CC_MODE = 47
+CC_LOOPER = 48
 CC_IGNORE_DUPLICATE_PC = 62
+CC_PRESET_STEP = 63
+CC_ROW = {row: 65 + row for row in range(4)}
 MODES = {"preset": 0, "scene": 1, "stomp": 2}
 SCENE_VALUES = {letter: index for index, letter in enumerate(SCENES)}
 
