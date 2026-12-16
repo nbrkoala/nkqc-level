@@ -2,6 +2,8 @@
 
 Nivelador de volume das cenas do **Quad Cortex** (Neural DSP), com medição do áudio real pela USB.
 
+![NKQC Level](docs/screenshot.png)
+
 O app troca de cena por MIDI, grava a saída USB, mede RMS/pico e calcula o ajuste de cada cena
 tendo a cena mais alta como referência, com teto de pico em **−0,6 dBFS** e limite de **±12 dB**
 do bloco Gain. O ajuste é aplicado no bloco Gain escolhido no layout do preset, por cena.
