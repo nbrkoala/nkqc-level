@@ -15,8 +15,9 @@ import time
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
+import webbrowser
 
-from . import __version__, i18n, midi, qc_direct
+from . import __version__, i18n, midi, qc_direct, updates
 from .capture import find_ffmpeg, record
 from .level import PEAK_LIMIT_DB, measure, scene_gains, table
 from .session import run_session
@@ -99,6 +100,7 @@ class App(tk.Tk):
         self.after(100, self._poll)
         if qc_direct.available():
             self.after(600, lambda: self._direct_connect(silent=True))
+        self.after(1500, self._check_updates)
 
     # ---------------------------------------------------------------- layout
     def _build_layout(self) -> None:
@@ -116,6 +118,20 @@ class App(tk.Tk):
         self.language_combo.pack(side="right")
         self.language_combo.bind("<<ComboboxSelected>>", lambda _e: self._change_language())
 
+        # Aviso de versão nova (aparece só quando há atualização).
+        self.update_bar = ttk.Frame(self, padding=(12, 4, 12, 0))
+        self.update_label = tk.StringVar(value="")
+        ttk.Label(
+            self.update_bar,
+            textvariable=self.update_label,
+            foreground=self.palette["accent"],
+            font=("Segoe UI", 9, "bold"),
+        ).pack(side="left")
+        ttk.Button(
+            self.update_bar, text=i18n.tr("What's new"), command=self._open_update_notes
+        ).pack(side="left", padx=8)
+        self._update_release: dict | None = None
+
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(fill="both", expand=True, padx=12, pady=(4, 6))
         self.notebook.add(self._tab_level(), text=i18n.tr("Leveling"))
@@ -123,6 +139,51 @@ class App(tk.Tk):
         status = ttk.Frame(self, padding=(16, 2, 16, 6))
         status.pack(fill="x")
         ttk.Label(status, textvariable=self.status_var, anchor="w").pack(side="left")
+
+    # ---------------------------------------------------------------- atualização
+    def _check_updates(self) -> None:
+        """Consulta o GitHub em segundo plano; sem internet, segue normal."""
+
+        def work() -> None:
+            try:
+                release = updates.check()
+            except Exception:  # noqa: BLE001 - rede opcional
+                return
+            if release:
+                self.post("update", release)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_update(self, release: dict) -> None:
+        self._update_release = release
+        self.update_label.set(
+            i18n.tr(
+                "New version {version} available",
+                version=release.get("version", ""),
+            )
+        )
+        self.update_bar.pack(fill="x", before=self.notebook)
+
+    def _open_update_notes(self) -> None:
+        release = self._update_release or {}
+        dialog = tk.Toplevel(self)
+        dialog.title(i18n.tr("What's new"))
+        body = ttk.Frame(dialog, padding=14)
+        body.pack(fill="both", expand=True)
+        texto = tk.Text(body, wrap="word", width=72, height=14)
+        texto.insert("1.0", release.get("notes") or "")
+        texto.configure(state="disabled")
+        texto.pack(fill="both", expand=True)
+        botoes = ttk.Frame(body)
+        botoes.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            botoes,
+            text=i18n.tr("Open on GitHub"),
+            command=lambda: webbrowser.open(release.get("url") or updates.WEB),
+        ).pack(side="left")
+        ttk.Button(botoes, text=i18n.tr("Close"), command=dialog.destroy).pack(
+            side="right"
+        )
 
     # ---------------------------------------------------------------- tema
     def _apply_theme(self) -> None:
@@ -1103,6 +1164,8 @@ class App(tk.Tk):
         elif kind == "preset_changed":
             self.status_var.set(i18n.tr("Preset changed on the QC: reloading..."))
             self._direct_refresh()
+        elif kind == "update":
+            self._show_update(payload)
 
     def _append_log(self, text: str) -> None:
         self.log_lines.append(text)

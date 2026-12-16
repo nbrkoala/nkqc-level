@@ -45,6 +45,10 @@
     "Leveling applied": "Nivelamento aplicado",
     "Apply to QC": "Aplicar no QC",
     "Language": "Idioma",
+    "What's new": "Ver novidades",
+    "New version {version} available": "Nova versão {version} disponível",
+    "Open on GitHub": "Abrir no GitHub",
+    "Close": "Fechar",
     "Reading the preset from the QC...": "Lendo o preset do QC...",
     "Applying adjustments to scenes...": "Aplicando ajustes nas cenas...",
     "Choose your language": "Escolha o seu idioma",
@@ -96,6 +100,10 @@
     "Leveling applied": "Nivelado aplicado",
     "Apply to QC": "Aplicar en el QC",
     "Language": "Idioma",
-    "Choose your language": "Elige tu idioma"
+    "Choose your language": "Elige tu idioma",
+    "What's new": "Ver novedades",
+    "New version {version} available": "Nueva versión {version} disponible",
+    "Open on GitHub": "Abrir en GitHub",
+    "Close": "Cerrar"
   }
 }
