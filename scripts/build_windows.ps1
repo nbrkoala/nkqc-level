@@ -14,15 +14,18 @@ python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
     --add-data "$qc\ModelRepo.xml;qc_mcp" `
     NKQCLevel.pyw
 
-$iscc = Get-Command iscc -ErrorAction SilentlyContinue
-if ($null -eq $iscc) {
+$iscc = $null
+$comando = Get-Command iscc -ErrorAction SilentlyContinue
+if ($null -ne $comando) {
+    $iscc = $comando.Source
+} else {
     $possiveis = @(
         "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
         "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
         "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
     )
     foreach ($caminho in $possiveis) {
-        if (Test-Path $caminho) { $iscc = Get-Item $caminho; break }
+        if (Test-Path $caminho) { $iscc = $caminho; break }
     }
 }
 
@@ -34,6 +37,6 @@ if ($null -eq $iscc) {
 }
 
 Write-Host "2/3 - Compilando o instalador (Inno Setup)..."
-& $iscc.Source "scripts\nkqc-level.iss"
+& $iscc "scripts\nkqc-level.iss"
 
 Write-Host "3/3 - Pronto: dist\NKQC-Level-Setup-*.exe"
