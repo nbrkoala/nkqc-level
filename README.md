@@ -45,6 +45,14 @@ pip install "git+https://github.com/lexasoft123/qc-mcp"
 
 Com ele instalado, o app lê o preset ao vivo, cria/edita o bloco Gain e escreve os níveis por cena.
 
+**CorOS 4.2.0**: o repositório traz em `vendor/qc-mcp-4.2/` o descriptor do protocolo 4.2 e o ajuste necessário (o campo `midi_port` deixou de existir). Depois de instalar o `qc-mcp`, rode:
+
+```bash
+python scripts/apply_qc_mcp_patch.py
+```
+
+O script é idempotente - rode de novo se reinstalar o `qc-mcp`. O `vendor/qc-mcp-4.2/extract_descriptors_from_exe.py` regenera o descriptor a partir do executável do Quad Cortex Control quando sair outra versão do CorOS.
+
 ## Linha de comando
 
 ```bash

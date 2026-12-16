@@ -1,0 +1,57 @@
+diff --git a/src/qc_mcp/protocol.py b/src/qc_mcp/protocol.py
+index d0a0484..1ee9e03 100644
+--- a/src/qc_mcp/protocol.py
++++ b/src/qc_mcp/protocol.py
+@@ -50,7 +50,7 @@ NAME_TO_CMD = {v: k for k, v in COMMANDS.items()}
+ # The QC's wire schema changes between CorOS releases, so we ship one descriptor
+ # set per *generation* (major.minor) and pick from the connected firmware. Add a
+ # generation with `tools/build_descriptors.py build <gen>`; see PROTOCOL.md 12.
+-PROTOCOL_VERSIONS = ("4.0", "4.1")   # oldest -> newest
++PROTOCOL_VERSIONS = ("4.0", "4.1", "4.2")   # oldest -> newest
+ LATEST_VERSION = PROTOCOL_VERSIONS[-1]
+ 
+ # Commands that only exist from a given generation on.
+diff --git a/src/qc_mcp/server.py b/src/qc_mcp/server.py
+index 3823c79..506081f 100644
+--- a/src/qc_mcp/server.py
++++ b/src/qc_mcp/server.py
+@@ -2413,6 +2413,8 @@ def _io_snapshot(qc):
+                  **{key: getattr(p, field) for field, key in aliases.items()
+                     if p.HasField(field)}} for p in entries]
+ 
++    # CorOS 4.2 removed PortSettings.midi_port (MIDI thru moved to GeneralSettings.midi_thru).
++    has_midi_port = "midi_port" in settings.DESCRIPTOR.fields_by_name
+     combo = ("level", "ground_lift", "input_type", "input_zmode")
+     returns = ("level", "ground_lift")
+     inputs = ports(settings.in_port, "input_port_id", {1: combo, 2: combo, 4: returns, 5: returns},
+@@ -2429,13 +2431,14 @@ def _io_snapshot(qc):
+             or not settings.hp_port.hp_feed
+             or any(not feed.output_port_id or not math.isfinite(feed.level) for feed in settings.hp_port.hp_feed)
+             or not has_values(settings.usb_port, ("level", "hp_select", "dry_wet"))
+-            or not has_values(settings.midi_port, ("midi_thru",))
++            or (has_midi_port and not has_values(settings.midi_port, ("midi_thru",)))
+             or len(settings.exp_port) != 2 or {p.exp_port_id for p in settings.exp_port} != {1, 2}
+             or any(not has_values(p, ("level", "calibrating")) for p in settings.exp_port)):
+         return {"error": "incomplete or invalid I/O snapshot for undo"}
+     return {"in_ports": inputs, "out_ports": outputs,
+             "headphones": MessageToDict(settings.hp_port), "usb": MessageToDict(settings.usb_port),
+-            "midi": MessageToDict(settings.midi_port), "exp_ports": [MessageToDict(p) for p in settings.exp_port],
++            "midi": MessageToDict(settings.midi_port) if has_midi_port else None,
++            "exp_ports": [MessageToDict(p) for p in settings.exp_port],
+             "xlr1_2_linked": io.xlr1_2_linked, "out3_4_linked": io.out3_4_linked}
+ 
+ 
+diff --git a/tests/test_device_write_safety.py b/tests/test_device_write_safety.py
+index 634cc1e..f083a4d 100644
+--- a/tests/test_device_write_safety.py
++++ b/tests/test_device_write_safety.py
+@@ -98,7 +98,8 @@ class OfflineDevice(QuadCortex):
+             settings = response.settings
+             settings.hp_port.level = 0.5
+             settings.hp_port.hp_feed.add(output_port_id=1, level=0.5)
+-            settings.midi_port.midi_thru = 0.0
++            if "midi_port" in settings.DESCRIPTOR.fields_by_name:   # removed in CorOS 4.2
++                settings.midi_port.midi_thru = 0.0
+             settings.usb_port.level = settings.usb_port.hp_select = settings.usb_port.dry_wet = 0.5
+             for ident in (1, 2):
+                 settings.exp_port.add(exp_port_id=ident, level=0.0, plugged=False, calibrating=False)
