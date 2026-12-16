@@ -1,0 +1,47 @@
+; Instalador do NKQC Level para Windows (Inno Setup).
+; Gere o executável antes:  pyinstaller --windowed --name "NKQC Level" --add-data "data;data" NKQCLevel.pyw
+; Depois compile:           iscc scripts\nkqc-level.iss
+
+#define MyAppName "NKQC Level"
+#define MyAppVersion "1.4.0"
+#define MyAppPublisher "Neuber Koala"
+#define MyAppURL "https://github.com/nbrkoala/nkqc-level"
+#define MyAppExeName "NKQC Level.exe"
+
+[Setup]
+AppId={{8E1C0B52-6A4F-4C2E-9F3B-7D1A5E9C2B10}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+AppSupportURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}
+DefaultDirName={autopf}\{#MyAppName}
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+LicenseFile=LICENSE
+OutputDir=dist
+OutputBaseFilename=NKQC-Level-Setup-{#MyAppVersion}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+UninstallDisplayIcon={app}\{#MyAppExeName}
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+Source: "dist\NKQC Level\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

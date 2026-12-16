@@ -12,9 +12,11 @@ import locale
 import os
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from .util import app_data_dir, resource_dir
+
+DATA = resource_dir()
 TRANSLATIONS_PATH = DATA / "translations.json"
-SETTINGS_PATH = DATA / "settings.json"
+SETTINGS_PATH = app_data_dir() / "settings.json"
 DEFAULT_LANGUAGE = "en"
 
 LANGUAGE_NAMES = {
