@@ -1,0 +1,5683 @@
+{
+  "version": 3,
+  "coros": "4.1.x",
+  "source": "ModelRepo.xml do Quad Cortex (via github.com/lexasoft123/qc-mcp, MIT), conferido com https://neuraldsp.com/device-list",
+  "models": [
+    {
+      "name": "Amped Flip-Top 6464",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Ampeg® Heritage® B15N®",
+      "verified": true
+    },
+    {
+      "name": "Amped Flip-Top 6466",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Ampeg® Heritage® B15N®",
+      "verified": true
+    },
+    {
+      "name": "Amped Flip-Top 6664",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Ampeg® Heritage® B15N®",
+      "verified": true
+    },
+    {
+      "name": "Amped Flip-Top 6666",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Ampeg® Heritage® B15N®",
+      "verified": true
+    },
+    {
+      "name": "Amped Super Valve",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "ULTRA LO",
+        "ULTRA HI",
+        "BASS",
+        "MIDRANGE",
+        "FREQUENCY",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Ampeg® Heritage® SVT-CL®",
+      "verified": true
+    },
+    {
+      "name": "Bogna Uber Clean",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "MASTER",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Bogner® Überschall® Rev. Blue - Clean",
+      "verified": true
+    },
+    {
+      "name": "Bogna Uber Lead",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "MASTER",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Bogner® Überschall® Rev. Blue - Lead",
+      "verified": true
+    },
+    {
+      "name": "Bogna Vishnu 20th Clean",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEPTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Bogner® Shiva® 20th Anniversary - Clean",
+      "verified": true
+    },
+    {
+      "name": "Brit 2203",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JCM800®",
+      "verified": true
+    },
+    {
+      "name": "Brit 900 Clean",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JCM900® 4100 - Clean",
+      "verified": true
+    },
+    {
+      "name": "Brit 900 Lead",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JCM900® 4100 - Lead",
+      "verified": true
+    },
+    {
+      "name": "Brit Bass 50 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Marshall® Super Bass® 50 - Bright",
+      "verified": true
+    },
+    {
+      "name": "Brit Bass 50 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Marshall® Super Bass® 50 - Normal",
+      "verified": true
+    },
+    {
+      "name": "Brit Bass 50 Patch",
+      "category": "amp",
+      "params": [
+        "GAIN 1",
+        "GAIN 2",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Marshall® Super Bass® 50 - Jumped",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 100 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Super Lead 100® - Bright",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 100 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Super Lead 100® - Normal",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 100 Patch",
+      "category": "amp",
+      "params": [
+        "GAIN 1",
+        "GAIN 2",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Super Lead 100® - Jumped",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 50 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Lead 50® - Bright",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 50 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Lead 50® - Normal",
+      "verified": true
+    },
+    {
+      "name": "Brit Plexi 50 Patch",
+      "category": "amp",
+      "params": [
+        "GAIN 1",
+        "GAIN 2",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Lead 50® - Jumped",
+      "verified": true
+    },
+    {
+      "name": "Brit TM45 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JTM 45® - High Treble Channel",
+      "verified": true
+    },
+    {
+      "name": "Brit TM45 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JTM 45® - Normal Channel",
+      "verified": true
+    },
+    {
+      "name": "Brit TM45 Patch",
+      "category": "amp",
+      "params": [
+        "GAIN 1",
+        "GAIN 2",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® JTM 45® - Jumpered Channel",
+      "verified": true
+    },
+    {
+      "name": "Brit UBL Lead",
+      "category": "amp",
+      "params": [
+        "INPUT GAIN",
+        "LEAD MASTER",
+        "OUTPUT MASTER",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Silver Jubilee®",
+      "verified": true
+    },
+    {
+      "name": "Brit UBL Lead Clip",
+      "category": "amp",
+      "params": [
+        "INPUT GAIN",
+        "LEAD MASTER",
+        "OUTPUT MASTER",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Marshall® Silver Jubilee®",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Clean 100W Normal",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Clean 2 Channel",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Clean 100W Tweed",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Clean 2 Channel",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Clean 50W Normal",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Clean 2 Channel",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Clean 50W Tweed",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Clean 2 Channel",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Drive 100W Normal",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "DRIVE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Channel 2 Drive",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Drive 100W Tweed",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "DRIVE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Channel 2 Drive",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Drive 50W Normal",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "DRIVE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Channel 2 Drive",
+      "verified": true
+    },
+    {
+      "name": "CA 1Star Drive 50W Tweed",
+      "category": "amp",
+      "params": [
+        "BASS",
+        "MID",
+        "TREBLE",
+        "DRIVE",
+        "EQ",
+        "GAIN",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Lone Star® - Channel 2 Drive",
+      "verified": true
+    },
+    {
+      "name": "CA 400+ Ch1",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BRIGHT",
+        "TREBLE SHIFT",
+        "BASS SHIFT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "EQ",
+        "OUTPUT",
+        "40 Hz",
+        "100 Hz",
+        "250 Hz",
+        "625 Hz",
+        "1560 Hz",
+        "3900 Hz",
+        "6600 Hz"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Mesa® Boogie® Bass 400+® - Ch1",
+      "verified": true
+    },
+    {
+      "name": "CA 400+ Ch2",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BRIGHT",
+        "TREBLE SHIFT",
+        "BASS SHIFT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "EQ",
+        "OUTPUT",
+        "40 Hz",
+        "100 Hz",
+        "250 Hz",
+        "625 Hz",
+        "1560 Hz",
+        "3900 Hz",
+        "6600 Hz"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Mesa® Boogie® Bass 400+® - Ch2",
+      "verified": true
+    },
+    {
+      "name": "CA Duo Ch3 Modern",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Dual Rectifier® - Channel 3 Modern",
+      "verified": true
+    },
+    {
+      "name": "CA Duo Ch3 Raw",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Dual Rectifier® - Channel 3 Raw",
+      "verified": true
+    },
+    {
+      "name": "CA Duo Ch3 Vintage",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Dual Rectifier® - Channel 3 Vintage",
+      "verified": true
+    },
+    {
+      "name": "CA John's 2C Ch1",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "MASTER",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "OUTPUT",
+        "DUMMY1",
+        "DUMMY2",
+        "DUMMY3",
+        "80 Hz",
+        "240 Hz",
+        "750 Hz",
+        "2200 Hz",
+        "6600 Hz"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® JP-2C® - CH1",
+      "verified": true
+    },
+    {
+      "name": "CA John's 2C Ch2",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "GAIN PULL",
+        "SHRED",
+        "MASTER",
+        "OUTPUT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "PRES PULL",
+        "80 Hz",
+        "240 Hz",
+        "750 Hz",
+        "2200 Hz",
+        "6600 Hz"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® JP-2C® - CH2",
+      "verified": true
+    },
+    {
+      "name": "CA John's 2C Ch3",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "GAIN PULL",
+        "SHRED",
+        "MASTER",
+        "OUTPUT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "PRES PULL",
+        "80 Hz",
+        "240 Hz",
+        "750 Hz",
+        "2200 Hz",
+        "6600 Hz"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® JP-2C® - CH3",
+      "verified": true
+    },
+    {
+      "name": "CA Tremo Orange",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Trem-O-Verb® - Orange",
+      "verified": true
+    },
+    {
+      "name": "CA Tremo Red",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "PRESENCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Mesa® Boogie® Trem-O-Verb® - Red",
+      "verified": true
+    },
+    {
+      "name": "Captain 50",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "LOW BOOST",
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Morgan® SW50® - Clean",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch1 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch1 Bright",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch1 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch1 Normal",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch2 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch2 Bright",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch2 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch1 Normal",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch3",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch3",
+      "verified": true
+    },
+    {
+      "name": "D-Cell H4 Ch4",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® VH4® - Ch4",
+      "verified": true
+    },
+    {
+      "name": "D-Cell Hisbert Ch1",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MIDCUT",
+        "LEVEL",
+        "INTENSITY",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® Herbert® - Ch1",
+      "verified": true
+    },
+    {
+      "name": "D-Cell Hisbert Ch2",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "MODE",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MIDCUT",
+        "LEVEL",
+        "INTENSITY",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® Herbert® - Ch2",
+      "verified": true
+    },
+    {
+      "name": "D-Cell Hisbert Ch3",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MIDCUT",
+        "LEVEL",
+        "INTENSITY",
+        "MASTER",
+        "PRESENCE",
+        "DEEP",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Diezel® Herbert® - Ch3",
+      "verified": true
+    },
+    {
+      "name": "Dumbbell ODS",
+      "category": "amp",
+      "params": [
+        "CHANNEL",
+        "VOLUME",
+        "TREBLE",
+        "MIDDLE",
+        "BASS",
+        "OD CONTENT",
+        "OD VOLUME",
+        "MASTER",
+        "PRESENCE",
+        "PREAMP",
+        "BRIGHT",
+        "MID",
+        "EQ",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Dumble® Overdrive Special®",
+      "verified": true
+    },
+    {
+      "name": "EV101IIIS Blue 6L6 100W",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "RESONANCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on EVH® 5150® 6L6 Tubes",
+      "verified": true
+    },
+    {
+      "name": "EV101IIIS Blue EL34 100W",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "RESONANCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on EVH® 5150 III® 100S® with EL34 tubes",
+      "verified": true
+    },
+    {
+      "name": "EV101IIIS Red 6L6 100W",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "RESONANCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on EVH® 5150® 6L6 Tubes",
+      "verified": true
+    },
+    {
+      "name": "EV101IIIS Red EL34 100W",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "RESONANCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on EVH® 5150 III® 100S® with EL34 tubes",
+      "verified": true
+    },
+    {
+      "name": "Freeman 100 Clean",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "BASS",
+        "TREBLE",
+        "VOLUME",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Friedman® HBE100® - Clean Channel",
+      "verified": true
+    },
+    {
+      "name": "Freeman 100 Lead",
+      "category": "amp",
+      "params": [
+        "FAT",
+        "C45",
+        "GAIN",
+        "VOICE",
+        "SAT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Friedman® HBE100® - HBE Channel",
+      "verified": true
+    },
+    {
+      "name": "Freeman 100 Rhythm",
+      "category": "amp",
+      "params": [
+        "FAT",
+        "C45",
+        "GAIN",
+        "VOICE",
+        "SAT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Friedman® HBE100® - BE Channel",
+      "verified": true
+    },
+    {
+      "name": "G800K",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "-10 dB",
+        "LO CUT",
+        "HIGH BOOST",
+        "MID CONTOUR",
+        "BASS",
+        "LO MID",
+        "HI MID",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Gallien Krueger® 800RB®",
+      "verified": true
+    },
+    {
+      "name": "Matchmore D30 Ch1",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BASS",
+        "TREBLE",
+        "CUT",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Matchless(TM) C-30",
+      "verified": true
+    },
+    {
+      "name": "Matchmore D30 Ch2",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "CUT",
+        "MASTER",
+        "TONE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Matchless(TM) C-30",
+      "verified": true
+    },
+    {
+      "name": "Matchmore Jefe",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "BRILLIANCE",
+        "MASTER",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Matchless(TM) Chieftain",
+      "verified": true
+    },
+    {
+      "name": "PV-505 Lead",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEPTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Peavey® 6505® - Lead Channel",
+      "verified": true
+    },
+    {
+      "name": "PV-505 Rhythm",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BRIGHT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "DEPTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Peavey® 6505® - Rhythm Channel",
+      "verified": true
+    },
+    {
+      "name": "Rols Jazz CH120",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "VOLUME",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Roland® Jazz Chorus 120®",
+      "verified": true
+    },
+    {
+      "name": "Solo 100 Crunch Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Soldano® SLO-100® - Crunch Bright Channel",
+      "verified": true
+    },
+    {
+      "name": "Solo 100 Crunch Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Soldano® SLO-100® - Crunch Normal Channel",
+      "verified": true
+    },
+    {
+      "name": "Solo 100 Lead",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Soldano® SLO-100® - Lead Channel",
+      "verified": true
+    },
+    {
+      "name": "UK C15 Normal",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "VOLUME",
+        "TONE CUT",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Vox® AC15® Normal",
+      "verified": true
+    },
+    {
+      "name": "UK C15 TopBoost",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BOOST",
+        "BASS",
+        "TREBLE",
+        "TONE CUT",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Vox® AC15® Boost",
+      "verified": true
+    },
+    {
+      "name": "UK C30 Normal",
+      "category": "amp",
+      "params": [
+        "BRIGHT",
+        "VOLUME",
+        "TONE CUT",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Vox® AC30®",
+      "verified": true
+    },
+    {
+      "name": "UK C30 TopBoost",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BOOST",
+        "BASS",
+        "TREBLE",
+        "TONE CUT",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Vox® AC30®",
+      "verified": true
+    },
+    {
+      "name": "US DLX 64 Vintage",
+      "category": "amp",
+      "params": [
+        "INPUT",
+        "MODE",
+        "VOLUME",
+        "TREBLE",
+        "BASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® '64 Custom Deluxe Reverb®",
+      "verified": true
+    },
+    {
+      "name": "US DLX 65 Reissue",
+      "category": "amp",
+      "params": [
+        "INPUT",
+        "MODE",
+        "VOLUME",
+        "TREBLE",
+        "BASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® '65 Deluxe Reverb®",
+      "verified": true
+    },
+    {
+      "name": "US DLX Normal",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BASS",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Blackface Deluxe Reverb® - Normal",
+      "verified": true
+    },
+    {
+      "name": "US DLX Vibrato",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BASS",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Blackface Deluxe Reverb® - Vibrato",
+      "verified": true
+    },
+    {
+      "name": "US HP Tweed TWN Bright",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® High Power Tweed Twin® 5F8-A® - Bright",
+      "verified": true
+    },
+    {
+      "name": "US HP Tweed TWN Bright Patch",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® High Power Tweed Twin® 5F8-A® - Bright Jumped",
+      "verified": true
+    },
+    {
+      "name": "US HP Tweed TWN Normal",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® High Power Tweed Twin® 5F8-A® - Normal",
+      "verified": true
+    },
+    {
+      "name": "US HP Tweed TWN Normal Patch",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® High Power Tweed Twin® 5F8-A® - Normal Jumped",
+      "verified": true
+    },
+    {
+      "name": "US Prince",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "TREBLE",
+        "BASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Princeton® Reverb",
+      "verified": true
+    },
+    {
+      "name": "US SPR Normal",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BRIGHT",
+        "BASS",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Super Reverb® ‘65 - Normal",
+      "verified": true
+    },
+    {
+      "name": "US SPR Vibrato",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BRIGHT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Super Reverb® ‘65 - Vibrato",
+      "verified": true
+    },
+    {
+      "name": "US Tweed Basslad Bright",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Fender® 59 Bassman® Bright",
+      "verified": true
+    },
+    {
+      "name": "US Tweed Basslad Bright Patch",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Fender® 59 Bassman® Bright Jumped",
+      "verified": true
+    },
+    {
+      "name": "US Tweed Basslad Normal",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Fender® 59 Bassman® Normal",
+      "verified": true
+    },
+    {
+      "name": "US Tweed Basslad Normal Patch",
+      "category": "amp",
+      "params": [
+        "VOLUME NORMAL",
+        "VOLUME BRIGHT",
+        "TREBLE",
+        "BASS",
+        "MID",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Fender® 59 Bassman® Normal Jumped",
+      "verified": true
+    },
+    {
+      "name": "US TWN Normal",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BRIGHT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Twin Reverb®",
+      "verified": true
+    },
+    {
+      "name": "US TWN Vibrato",
+      "category": "amp",
+      "params": [
+        "VOLUME",
+        "BRIGHT",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Fender® Twin Reverb® - Vibrato",
+      "verified": true
+    },
+    {
+      "name": "Victor Squid Ch1",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "FOCUS",
+        "TUBE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Victory® Kraken® - Ch1",
+      "verified": true
+    },
+    {
+      "name": "Victor Squid Ch2",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "FOCUS",
+        "TUBE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Victory® Kraken® - Ch2",
+      "verified": true
+    },
+    {
+      "name": "Watt Bass Mod Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Hiwatt® DR103® Mod - Bright Channel Bass Mod",
+      "verified": true
+    },
+    {
+      "name": "Watt Bass Mod Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Bass Amplifier · Based on Hiwatt® DR103® Mod - Normal Channel Bass Mod",
+      "verified": true
+    },
+    {
+      "name": "Watt D103 Bright",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Hiwatt® DR103® - Bright Channel",
+      "verified": true
+    },
+    {
+      "name": "Watt D103 Normal",
+      "category": "amp",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "MASTER",
+        "PRESENCE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Guitar Amplifier · Based on Hiwatt® DR103® - Normal Channel",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN Brown FatJ 10s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Princeton® with FatJimmy® C1060 Drivers",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN Brown FatJ 10s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Princeton® with FatJimmy® C1060 Drivers",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN C10R (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Princeton® with Jensen® C10R Drivers",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN C10R (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Princeton® with Jensen® C10R Drivers",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN Gold G10 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Princeton® “Brownface” with Celestion® G10 Alnico Gold Speakers",
+      "verified": true
+    },
+    {
+      "name": "110 US PRN Gold G10 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Princeton® “Brownface” with Celestion® G10 Alnico Gold Speakers",
+      "verified": true
+    },
+    {
+      "name": "112 Brit P-Series TX 33 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1933 with Eminence® Patriot Series® Texas Heat™ Speakers",
+      "verified": true
+    },
+    {
+      "name": "112 Brit P-Series TX 33 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1933 with Eminence® Patriot Series® Texas Heat™ Speakers",
+      "verified": true
+    },
+    {
+      "name": "112 UK C15 Blue (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on VOX® AC15® with Celestion® Alnico Blue drivers",
+      "verified": true
+    },
+    {
+      "name": "112 UK C15 Blue (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on VOX® AC15® with Celestion® Alnico Blue drivers",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX Black C12K 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Deluxe® “Blackface” with Jensen® C12K drivers",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX Black C12K 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Deluxe® “Blackface” with Jensen® C12K drivers",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX SC64 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Deluxe® 1x12 Eminence® GA-SC64",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX SC64 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Deluxe® 1x12 Eminence® GA-SC64",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX Tweed WGS-Q 10s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Deluxe® “Tweed” with WGS® G12Q drivers",
+      "verified": true
+    },
+    {
+      "name": "112 US DLX Tweed WGS-Q 10s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Deluxe® “Tweed” with WGS® G12Q drivers",
+      "verified": true
+    },
+    {
+      "name": "112 Zila MiniMod RB 17 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Mini Modern with Celestion® G12H150 Redback drivers",
+      "verified": true
+    },
+    {
+      "name": "112 Zila MiniMod RB 17 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Mini Modern with Celestion® G12H150 Redback drivers",
+      "verified": true
+    },
+    {
+      "name": "115 Amped Modern (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Ampeg® SVT® 115HE®",
+      "verified": true
+    },
+    {
+      "name": "115 Amped Modern (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Ampeg® SVT® 115HE®",
+      "verified": true
+    },
+    {
+      "name": "210 Douglas Ceramic (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Darkglass® D210C® with custom Eminence® ceramic drivers",
+      "verified": true
+    },
+    {
+      "name": "210 Douglas Ceramic (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Darkglass® D210C® with custom Eminence® ceramic drivers",
+      "verified": true
+    },
+    {
+      "name": "210 US TRMLX Oxf 63 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Tremolux® with Oxford® Alnico drivers",
+      "verified": true
+    },
+    {
+      "name": "210 US TRMLX Oxf 63 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Tremolux® with Oxford® Alnico drivers",
+      "verified": true
+    },
+    {
+      "name": "212 CA Recto Legend V12 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Rectifier® 2x12 Legend V12",
+      "verified": true
+    },
+    {
+      "name": "212 CA Recto Legend V12 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Rectifier® 2x12 Legend V12",
+      "verified": true
+    },
+    {
+      "name": "212 CA Recto V30 98 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Rectifier® with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 CA Recto V30 98 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Rectifier® with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Douglas Neodymium (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Darkglass® DG212N® with custom Eminence® neodymium drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Douglas Neodymium (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Darkglass® DG212N® with custom Eminence® neodymium drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match D30 Sig A (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Matchless(TM) C-30 with Signature drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match D30 Sig A (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Matchless(TM) C-30 with Signature drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match D30 Sig B (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Matchless(TM) C-30 with Signature drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match D30 Sig B (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Matchless(TM) C-30 with Signature drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match Jefe Sig 02 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Matchless(TM) Chieftain® with Signature Drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match Jefe Sig 02 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Matchless(TM) Chieftain® with Signature Drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match Jefe V30 02 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Matchless(TM) Chieftain with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Match Jefe V30 02 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Matchless(TM) Chieftain with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Rols Jazz 87 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Roland® JC-120®",
+      "verified": true
+    },
+    {
+      "name": "212 Rols Jazz 87 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Roland® JC-320®",
+      "verified": true
+    },
+    {
+      "name": "212 Sur V-type 10 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Suhr® Cab with Celestion® V-Type drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Sur V-type 10 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Suhr® Cab with Celestion® V-Type drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock EV Vintage 79 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Two Rock® Open Back with ElectroVoice® EVM12L® Vintage Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock EV Vintage 79 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Two Rock® Open Back with ElectroVoice® EVM12L® Vintage Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock G65 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Two Rock® Open Back with Celestion® G12-65 Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock G65 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Two Rock® Open Back with Celestion® G12-65 Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock KM65 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Two Rock® Open Back with KM® 65 Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Too Rock KM65 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Two Rock® Open Back with KM® 65 Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 UK C30 65 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on VOX® AC30® Top Boost with Celestion® Alnico “Silver Bell” drivers",
+      "verified": true
+    },
+    {
+      "name": "212 UK C30 65 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on VOX® AC30® Top Boost with Celestion® Alnico “Silver Bell” drivers",
+      "verified": true
+    },
+    {
+      "name": "212 UK C30 GB 69 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on VOX® AC30® with Celestion® Pre-Rola Greenback Pulsonic drivers",
+      "verified": true
+    },
+    {
+      "name": "212 UK C30 GB 69 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on VOX® AC30® with Celestion® Pre-Rola Greenback Pulsonic drivers",
+      "verified": true
+    },
+    {
+      "name": "212 US A-type 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Cab with Celestion® A-Type 12” drivers",
+      "verified": true
+    },
+    {
+      "name": "212 US A-type 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Cab with Celestion® A-Type 12” drivers",
+      "verified": true
+    },
+    {
+      "name": "212 US Bleached Basslad V30 01 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender Blonde Bassman® with Celestion® Vintage 30® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 US Bleached Basslad V30 01 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender Blonde Bassman® with Celestion® Vintage 30® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN C12Q 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Twin Reverb® with Jensen® C12Q drivers",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN C12Q 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Twin Reverb® with Jensen® C12Q drivers",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN CK2 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Twin Reverb® 2x12 Jensen C12K-2",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN CK2 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Twin Reverb® 2x12 Jensen C12K-2",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN Web Classic 08 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender Tweed Twin® with Weber® Classic Alnico® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 US TWN Web Classic 08 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender Tweed Twin® with Weber® Classic Alnico® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila CB 16 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Cab with Celestion® Creamback G12H- 75 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila CB 16 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Cab with Celestion® Creamback G12H- 75 drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Fatboy V30 02 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Fatboy 2x12 2002 with Celestion® UK Vintage 30",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Fatboy V30 02 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Fatboy 2x12 2002 with Celestion® UK Vintage 30",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open CL80 19 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Open with Celestion® Classic Lead 80® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open CL80 19 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Open with Celestion® Classic Lead 80® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open G65 82 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Open with Celestion® G12-65® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open G65 82 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Open with Celestion® G12-65® Speakers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open Gold 19 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Open with Celestion® Alnico Gold drivers",
+      "verified": true
+    },
+    {
+      "name": "212 Zila Open Gold 19 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Open with Celestion® Alnico Gold drivers",
+      "verified": true
+    },
+    {
+      "name": "410 Amped B410 90s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Ampeg® B410HE® with 90s Speakers",
+      "verified": true
+    },
+    {
+      "name": "410 Amped B410 90s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Ampeg® B410HE® with 90s Speakers",
+      "verified": true
+    },
+    {
+      "name": "410 US Basslad P10Q 16 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Fender® Bassman® with Jensen® P10Q drivers",
+      "verified": true
+    },
+    {
+      "name": "410 US Basslad P10Q 16 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Fender® Bassman® with Jensen® P10Q drivers",
+      "verified": true
+    },
+    {
+      "name": "410 US Basslad PR10 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Fender® Bassman® Tweed with Jensen® P10R drivers",
+      "verified": true
+    },
+    {
+      "name": "410 US Basslad PR10 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Fender® Bassman® Tweed with Jensen® P10R drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Bogna Uber T75 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Bogner® Ubercab® with Celestion® T75 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Bogna Uber T75 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Bogner® Ubercab® with Celestion® T75 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Bogna Uber V30 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Bogner® Ubercab® with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Bogna Uber V30 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Bogner® Ubercab® with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 35A GB55Hz 75 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Marshall® 1935A® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 35A GB55Hz 75 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Marshall® 1935A® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 35B Alnico Cream (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1935B® Alnico Cream",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 35B Alnico Cream (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1935B® Alnico Cream",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A G75 80s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960A® with Celestion® G12T-75® 80s Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A G75 80s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960A® with Celestion® G12T-75® 80s Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A GB75Hz 89 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960A® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A GB75Hz 89 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960A® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A LB50 12 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960A® with Celestion® G12-50GL® Lynchback® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60A LB50 12 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960A® with Celestion® G12-50GL® Lynchback® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B GB 71 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960B® with Celestion® Pulsonic Greenback drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B GB 71 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960B® with Celestion® Pulsonic Greenback drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B GB 90s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960B® with Celestion® Greenback drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B GB 90s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960B® with Celestion® Greenback drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B V30 95 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960B® with Celestion® Marshall® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit 60B V30 95 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960B® with Celestion® Marshall® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit Silver B 70w 87 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 2551B® with Celestion® drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit Silver B 70w 87 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 2551B® with Celestion® drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit TV GB75Hz 69 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Marshall® 1960TV® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Brit TV GB75Hz 69 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Marshall® 1960TV® with Celestion® G12M25 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Custom A Shadow 87 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Boogie® Custom with Celestion® Black Shadow® Speaker",
+      "verified": true
+    },
+    {
+      "name": "412 CA Custom A Shadow 87 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Boogie® Custom with Celestion® Black Shadow® Speaker",
+      "verified": true
+    },
+    {
+      "name": "412 CA Dagger A V30 01 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Boogie® Stiletto® with Celestion® Vintage 30® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Dagger A V30 01 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Boogie® Stiletto® with Celestion® Vintage 30® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS A V30 01 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Standard OS Angled with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS A V30 01 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Standard OS Angled with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS A V30 03 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Oversize Angle 2003 with Celestion® UK Vintage 30",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS A V30 03 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Oversize Angle 2003 with Celestion® UK Vintage 30",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS S V30 90s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Standard OS Straight with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Stand OS S V30 90s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Standard OS Straight with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad A V30 92 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Traditional Angled with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad A V30 92 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Traditional Angled with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad S H30 15 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Traditional Straight with Celestion® G12H30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad S H30 15 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Traditional Straight with Celestion® G12H30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad S UKV30 90s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Mesa® Traditional Straight with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 CA Trad S UKV30 90s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Mesa® Traditional Straight with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Cornfield V30 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Cornford® RK412® with Celestion® Vintage 30 Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Cornfield V30 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Cornford® RK412® with Celestion® Vintage 30 Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 D-Cell Front V30 04 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Diezel® Front Loaded with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 D-Cell Front V30 04 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Diezel® Front Loaded with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 ENG Pro V30 18 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on ENGL® V30®",
+      "verified": true
+    },
+    {
+      "name": "412 ENG Pro V30 18 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on ENGL® V30®",
+      "verified": true
+    },
+    {
+      "name": "412 EV Straight G12 00s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on EVH® Straight with Celestion® G12EVH drivers",
+      "verified": true
+    },
+    {
+      "name": "412 EV Straight G12 00s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on EVH® Straight with Celestion® G12EVH drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Range PPC V30 02 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Orange® PPC412 with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Range PPC V30 02 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Orange® PPC412 with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Range PPC V30 03 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Orange® PPC412 with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Range PPC V30 03 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Orange® PPC412 with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 VH Fat P50 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on VHT® FatBottom® with Eminence® P50e® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 VH Fat P50 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on VHT® FatBottom® with Eminence® P50e® Speakers",
+      "verified": true
+    },
+    {
+      "name": "412 Watt S4123 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Hiwatt® SE4123® 4x12",
+      "verified": true
+    },
+    {
+      "name": "412 Watt S4123 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Hiwatt® SE4123® 4x12",
+      "verified": true
+    },
+    {
+      "name": "412 Zila Cust V30 12 V2 (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M) · Based on Zilla® Custom with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "412 Zila Cust V30 12 V2 (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (ST) · Based on Zilla® Custom with Celestion® Vintage 30 drivers",
+      "verified": true
+    },
+    {
+      "name": "810 Amped VT 90s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Ampeg® SVT810® with 90s Eminence® Speakers",
+      "verified": true
+    },
+    {
+      "name": "810 Amped VT 90s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Ampeg® SVT810® with 90s Eminence® Speakers",
+      "verified": true
+    },
+    {
+      "name": "810 Amped VT Aln 70s (M)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (M) · Based on Ampeg® SVT® 810® with custom Eminence® ceramic drivers",
+      "verified": true
+    },
+    {
+      "name": "810 Amped VT Aln 70s (ST)",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Bass (ST) · Based on Ampeg® SVT® 810® with custom Eminence® ceramic drivers",
+      "verified": true
+    },
+    {
+      "name": "Core Cabsim",
+      "category": "cab",
+      "params": [
+        "ir selector",
+        "ir selector"
+      ],
+      "notes": "QC: Cabsim Guitar (M)",
+      "verified": true
+    },
+    {
+      "name": "Default Cabsim",
+      "category": "cab",
+      "params": [
+        "bypass",
+        "ir selector",
+        "LEVEL",
+        "PAN",
+        "DISTANCE",
+        "POSITION",
+        "phi",
+        "GRID MODE",
+        "bypass",
+        "ir selector",
+        "LEVEL",
+        "PAN",
+        "DISTANCE",
+        "POSITION",
+        "phi",
+        "GRID MODE",
+        "HPF",
+        "LPF",
+        "OUTPUT VOLUME"
+      ],
+      "notes": "QC: Cabsim Guitar (M)",
+      "verified": true
+    },
+    {
+      "name": "Default Cabsim (ST)",
+      "category": "cab",
+      "params": [
+        "bypass",
+        "ir selector",
+        "LEVEL",
+        "BALANCE",
+        "DISTANCE",
+        "POSITION",
+        "phi",
+        "GRID MODE",
+        "bypass",
+        "ir selector",
+        "LEVEL",
+        "BALANCE",
+        "DISTANCE",
+        "POSITION",
+        "phi",
+        "GRID MODE",
+        "HPF",
+        "LPF",
+        "OUTPUT VOLUME"
+      ],
+      "notes": "QC: Cabsim Guitar (ST)",
+      "verified": true
+    },
+    {
+      "name": "Chief CS3",
+      "category": "comp",
+      "params": [
+        "SUSTAIN",
+        "ATTACK",
+        "TONE",
+        "LEVEL"
+      ],
+      "notes": "QC: Compressor · Based on BOSS® CS-3® Compression Sustainer",
+      "verified": true
+    },
+    {
+      "name": "Douglas Shining Comp (M)",
+      "category": "comp",
+      "params": [
+        "INPUT",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on Hyper Luminal™ by Darkglass Electronics®",
+      "verified": true
+    },
+    {
+      "name": "Jewel",
+      "category": "comp",
+      "params": [
+        "COMP",
+        "EQ",
+        "VOLUME",
+        "HIGH CUT",
+        "MIX"
+      ],
+      "notes": "QC: Compressor · Based on Diamond® Compressor®",
+      "verified": true
+    },
+    {
+      "name": "Legendary 87 (M)",
+      "category": "comp",
+      "params": [
+        "INPUT",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on Universal Audio® 1176®",
+      "verified": true
+    },
+    {
+      "name": "Legendary 87 (S/C)",
+      "category": "comp",
+      "params": [
+        "INPUT",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "SOURCE",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on Universal Audio® 1176®",
+      "verified": true
+    },
+    {
+      "name": "Legendary 87 (ST)",
+      "category": "comp",
+      "params": [
+        "INPUT",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on Universal Audio® 1176®",
+      "verified": true
+    },
+    {
+      "name": "Opto Comp (M)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "Opto Comp (S/C)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "SOURCE",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "Opto Comp (ST)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "Solid State Comp (M)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on SSL® Bus",
+      "verified": true
+    },
+    {
+      "name": "Solid State Comp (S/C)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "SOURCE",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on SSL® Bus",
+      "verified": true
+    },
+    {
+      "name": "Solid State Comp (ST)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor · Based on SSL® Bus",
+      "verified": true
+    },
+    {
+      "name": "VCA Comp (M)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "VCA Comp (S/C)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "SOURCE",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "VCA Comp (ST)",
+      "category": "comp",
+      "params": [
+        "THRESHOLD",
+        "RATIO",
+        "ATTACK",
+        "RELEASE",
+        "MAKEUP",
+        "MIX",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Compressor",
+      "verified": true
+    },
+    {
+      "name": "Analog Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Analog Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "PING PONG",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "WIDTH",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Arpeggio Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "SYNC",
+        "KEY",
+        "SCALE",
+        "GLISSANDO",
+        "TAP 1 ACTIVE",
+        "TAP 1 SEMITONES",
+        "TAP 1 INTERVAL",
+        "TAP 1 DELAY TIME",
+        "TAP 1 SYNC NOTE",
+        "TAP 1 LEVEL",
+        "TAP 1 PAN",
+        "TAP 2 ACTIVE",
+        "TAP 2 SEMITONES",
+        "TAP 2 INTERVAL",
+        "TAP 2 DELAY TIME",
+        "TAP 2 SYNC NOTE",
+        "TAP 2 LEVEL",
+        "TAP 2 PAN",
+        "TAP 3 ACTIVE",
+        "TAP 3 SEMITONES",
+        "TAP 3 INTERVAL",
+        "TAP 3 DELAY TIME",
+        "TAP 3 SYNC NOTE",
+        "TAP 3 LEVEL",
+        "TAP 3 PAN",
+        "FEEDBACK",
+        "FEEDBACK DELAY TIME",
+        "FEEDBACK SYNC NOTE",
+        "HIGH PASS",
+        "LOW PASS",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Circular Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "TAP PRESET",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "FEEDBACK",
+        "DIFFUSION",
+        "HIGH PASS",
+        "LOW PASS",
+        "MOD RATE",
+        "MOD DEPTH",
+        "VINTAGE MODE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Crystal Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "SYNC",
+        "DELAY TIME L",
+        "DELAY TIME R",
+        "SYNC NOTE L",
+        "SYNC NOTE R",
+        "CRYSTAL 1 PAN",
+        "CRYSTAL 2 PAN",
+        "CRYSTAL 1 GAIN",
+        "CRYSTAL 2 GAIN",
+        "MODE",
+        "FEEDBACK",
+        "LOW PASS",
+        "HIGH PASS",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Digital Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "TRAILS",
+        "DYN DEPTH",
+        "DYN MODE",
+        "THRESHOLD",
+        "ATTACK",
+        "RELEASE",
+        "KNEE",
+        "FEEDBACK DEPTH",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Digital Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "PING PONG",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "WIDTH",
+        "TRAILS",
+        "DYN DEPTH",
+        "DYN MODE",
+        "THRESHOLD",
+        "ATTACK",
+        "RELEASE",
+        "KNEE",
+        "FEEDBACK DEPTH",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Dual Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "SYNC L",
+        "SYNC NOTE L",
+        "DELAY TIME L",
+        "FEEDBACK L",
+        "X-FEEDBACK",
+        "SYNC R",
+        "SYNC NOTE R",
+        "DELAY TIME R",
+        "FEEDBACK R",
+        "HIGH PASS",
+        "LOW PASS",
+        "MOD RATE",
+        "MOD DEPTH",
+        "LINK FBACK",
+        "TRAILS",
+        "DYN DEPTH",
+        "DYN MODE",
+        "THRESHOLD",
+        "ATTACK",
+        "RELEASE",
+        "KNEE",
+        "FEEDBACK DEPTH",
+        "GAIN REDUCTION"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Dual Reverse Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "SYNC",
+        "SYNC NOTE L",
+        "DELAY TIME L",
+        "FEEDBACK L",
+        "X-FEEDBACK",
+        "FEEDBACK MODE",
+        "SYNC NOTE R",
+        "DELAY TIME R",
+        "FEEDBACK R",
+        "OVERLAP",
+        "TRIG THRESHOLD",
+        "DYN DEPTH",
+        "DYN MODE",
+        "THRESHOLD",
+        "ATTACK",
+        "RELEASE",
+        "KNEE",
+        "FEEDBACK DEPTH",
+        "GAIN REDUCTION",
+        "HIGH PASS",
+        "LOW PASS",
+        "TRAILS",
+        "LINK FBACK"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "PCOM Tape Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "WOW",
+        "FLUTTER",
+        "DRIVE",
+        "TRAILS",
+        "MOD RATE",
+        "LFO RATE"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "PCOM Tape Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "PING PONG",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "WOW",
+        "FLUTTER",
+        "DRIVE",
+        "TRAILS",
+        "MOD RATE",
+        "LFO RATE"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Reverse Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "FEEDBACK MODE",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "OVERLAP",
+        "TRIG THRESHOLD",
+        "DYN DEPTH",
+        "DYN MODE",
+        "THRESHOLD",
+        "ATTACK",
+        "RELEASE",
+        "KNEE",
+        "FEEDBACK DEPTH",
+        "GAIN REDUCTION",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Simple Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "TONE",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Simple Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "TONE",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Simple Ping Pong Delay",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "TONE",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "TRAILS",
+        "STEREO WIDTH"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Slapback Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Slapback Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "PING PONG",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "MOD RATE",
+        "MOD DEPTH",
+        "WIDTH",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Tape Delay (M)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "WOW",
+        "FLUTTER",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "Tape Delay (ST)",
+      "category": "delay",
+      "params": [
+        "MIX",
+        "FEEDBACK",
+        "HIGH PASS",
+        "LOW PASS",
+        "PING PONG",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY TIME",
+        "WOW",
+        "FLUTTER",
+        "DRIVE",
+        "TRAILS"
+      ],
+      "notes": "QC: Delay",
+      "verified": true
+    },
+    {
+      "name": "81 Creations Drive",
+      "category": "drive",
+      "params": [
+        "DRV",
+        "CUT",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on DRV® by 1981 Inventions®",
+      "verified": true
+    },
+    {
+      "name": "BDDI",
+      "category": "drive",
+      "params": [
+        "BLEND",
+        "PRESENCE",
+        "DRIVE",
+        "LEVEL",
+        "TREBLE",
+        "BASS"
+      ],
+      "notes": "QC: Bass Overdrive · Based on Tech 21® Bass Driver DI®",
+      "verified": true
+    },
+    {
+      "name": "Brit Blues",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "TONE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Marshall® BluesBreaker®",
+      "verified": true
+    },
+    {
+      "name": "Brit Governor",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "BASS",
+        "MID",
+        "TREBLE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Marshall® Guv’nor®",
+      "verified": true
+    },
+    {
+      "name": "Chief BD2",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "TONE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on BOSS® BD-2®",
+      "verified": true
+    },
+    {
+      "name": "Chief DS1",
+      "category": "drive",
+      "params": [
+        "DISTORTION",
+        "TONE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on BOSS® DS-1®",
+      "verified": true
+    },
+    {
+      "name": "Chief MT",
+      "category": "drive",
+      "params": [
+        "DIST",
+        "LOW",
+        "MIDDLE",
+        "MIDFREQ",
+        "HIGH",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on BOSS® MT-2®",
+      "verified": true
+    },
+    {
+      "name": "Chief OD1",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on BOSS® OD-1®",
+      "verified": true
+    },
+    {
+      "name": "Chief SD1",
+      "category": "drive",
+      "params": [
+        "OVERDRIVE",
+        "TONE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on BOSS® SD-1®",
+      "verified": true
+    },
+    {
+      "name": "Douglas MT 3K",
+      "category": "drive",
+      "params": [
+        "DRIVE",
+        "GROWL",
+        "MIDBOOST",
+        "TONE",
+        "LEVEL",
+        "BLEND"
+      ],
+      "notes": "QC: Bass Overdrive · Based on Darkglass® Microtubes B3K®",
+      "verified": true
+    },
+    {
+      "name": "Douglas Vintage MT",
+      "category": "drive",
+      "params": [
+        "DRIVE",
+        "ERA",
+        "LEVEL",
+        "BLEND"
+      ],
+      "notes": "QC: Bass Overdrive · Based on Darkglass® Vintage Microtubes®",
+      "verified": true
+    },
+    {
+      "name": "Exotic",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "BASS",
+        "TREBLE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Xotic® BB Preamp®",
+      "verified": true
+    },
+    {
+      "name": "Exotic Bass Z Boost",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "BASS",
+        "TREBLE",
+        "VOLUME"
+      ],
+      "notes": "QC: Bass Overdrive · Based on Xotic® RC Bass Booster®",
+      "verified": true
+    },
+    {
+      "name": "Exotic Z Boost",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "BASS",
+        "TREBLE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Xotic® RC Booster®",
+      "verified": true
+    },
+    {
+      "name": "Facial Fuzz",
+      "category": "drive",
+      "params": [
+        "FUZZ",
+        "VOLUME",
+        "PICKUP",
+        "PICKUP LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Dunlop® Fuzzface®",
+      "verified": true
+    },
+    {
+      "name": "Freeman BOD",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "BASS",
+        "TREBLE",
+        "PRESENCE",
+        "TIGHT",
+        "TRIM",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Friedman® BE-OD®",
+      "verified": true
+    },
+    {
+      "name": "Fuzz Pi",
+      "category": "drive",
+      "params": [
+        "SUSTAIN",
+        "TONE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Electro-Harmonix® Big Muff Pi®",
+      "verified": true
+    },
+    {
+      "name": "Green 808",
+      "category": "drive",
+      "params": [
+        "OVERDRIVE",
+        "TONE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Ibanez® TS808®",
+      "verified": true
+    },
+    {
+      "name": "MK3 Silicon Fuzz",
+      "category": "drive",
+      "params": [
+        "ATTACK",
+        "TONE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on JHS® Bender® Fuzz",
+      "verified": true
+    },
+    {
+      "name": "Myth Drive",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "TREBLE",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Klon® Centaur®",
+      "verified": true
+    },
+    {
+      "name": "No-Bell OD1",
+      "category": "drive",
+      "params": [
+        "DRIVE",
+        "SPECTRUM",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Nobels® ODR-1®",
+      "verified": true
+    },
+    {
+      "name": "Obsessive Drive",
+      "category": "drive",
+      "params": [
+        "DRIVE",
+        "PEAK",
+        "TONE",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Fulltone® OCD®",
+      "verified": true
+    },
+    {
+      "name": "OD250",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on DOD® Overdrive Preamp 250®",
+      "verified": true
+    },
+    {
+      "name": "Rage Booster",
+      "category": "drive",
+      "params": [
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Dallas® Rangemaster®",
+      "verified": true
+    },
+    {
+      "name": "Red Drive",
+      "category": "drive",
+      "params": [
+        "DRIVE",
+        "TONE",
+        "LEVEL",
+        "MODE"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Keeley® Red Dirt®",
+      "verified": true
+    },
+    {
+      "name": "Rodent Drive",
+      "category": "drive",
+      "params": [
+        "DISTORTION",
+        "FILTER",
+        "VOLUME"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on ProCo® Rat®",
+      "verified": true
+    },
+    {
+      "name": "Soviet Fuzz",
+      "category": "drive",
+      "params": [
+        "SUSTAIN",
+        "TONE",
+        "VOLUME"
+      ],
+      "notes": "QC: Bass Overdrive · Based on Electro-Harmonix® Russian Big Muff®",
+      "verified": true
+    },
+    {
+      "name": "Thunderpaw",
+      "category": "drive",
+      "params": [
+        "OUTPUT",
+        "DISTORTION",
+        "BASS",
+        "TREBLE"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Mr Black® Thunderclaw®",
+      "verified": true
+    },
+    {
+      "name": "Vemural Ray",
+      "category": "drive",
+      "params": [
+        "GAIN",
+        "TREBLE",
+        "BASS",
+        "LEVEL"
+      ],
+      "notes": "QC: Guitar Overdrive · Based on Vemuram® Jan Ray®",
+      "verified": true
+    },
+    {
+      "name": "Graphic-9",
+      "category": "eq",
+      "params": [
+        "HPF",
+        "65Hz",
+        "125Hz",
+        "250Hz",
+        "500Hz",
+        "1kHz",
+        "2kHz",
+        "4kHz",
+        "8kHz",
+        "16kHz",
+        "LPF",
+        "OUTPUT"
+      ],
+      "notes": "QC: Equalizer",
+      "verified": true
+    },
+    {
+      "name": "Low-High Cut",
+      "category": "eq",
+      "params": [
+        "HPF SLOPE",
+        "HPF FREQ",
+        "LPF SLOPE",
+        "LPF FREQ",
+        "OUTPUT"
+      ],
+      "notes": "QC: Equalizer",
+      "verified": true
+    },
+    {
+      "name": "Output Equalizer",
+      "category": "eq",
+      "params": [
+        "1 GAIN",
+        "1 FREQ",
+        "1 Q",
+        "1 TYPE",
+        "1 BYPASS",
+        "2 GAIN",
+        "2 FREQ",
+        "2 Q",
+        "2 TYPE",
+        "2 BYPASS",
+        "3 GAIN",
+        "3 FREQ",
+        "3 Q",
+        "3 TYPE",
+        "3 BYPASS",
+        "4 GAIN",
+        "4 FREQ",
+        "4 Q",
+        "4 TYPE",
+        "4 BYPASS",
+        "5 GAIN",
+        "5 FREQ",
+        "5 Q",
+        "5 TYPE",
+        "5 BYPASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Equalizer",
+      "verified": true
+    },
+    {
+      "name": "Parametric-3",
+      "category": "eq",
+      "params": [
+        "1 GAIN",
+        "1 FREQ",
+        "1 Q",
+        "1 TYPE",
+        "1 BYPASS",
+        "2 GAIN",
+        "2 FREQ",
+        "2 Q",
+        "2 TYPE",
+        "2 BYPASS",
+        "3 GAIN",
+        "3 FREQ",
+        "3 Q",
+        "3 TYPE",
+        "3 BYPASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Equalizer",
+      "verified": true
+    },
+    {
+      "name": "Parametric-8",
+      "category": "eq",
+      "params": [
+        "1 GAIN",
+        "1 FREQ",
+        "1 Q",
+        "1 TYPE",
+        "1 BYPASS",
+        "2 GAIN",
+        "2 FREQ",
+        "2 Q",
+        "2 TYPE",
+        "2 BYPASS",
+        "3 GAIN",
+        "3 FREQ",
+        "3 Q",
+        "3 TYPE",
+        "3 BYPASS",
+        "4 GAIN",
+        "4 FREQ",
+        "4 Q",
+        "4 TYPE",
+        "4 BYPASS",
+        "5 GAIN",
+        "5 FREQ",
+        "5 Q",
+        "5 TYPE",
+        "5 BYPASS",
+        "6 GAIN",
+        "6 FREQ",
+        "6 Q",
+        "6 TYPE",
+        "6 BYPASS",
+        "7 GAIN",
+        "7 FREQ",
+        "7 Q",
+        "7 TYPE",
+        "7 BYPASS",
+        "8 GAIN",
+        "8 FREQ",
+        "8 Q",
+        "8 TYPE",
+        "8 BYPASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Equalizer",
+      "verified": true
+    },
+    {
+      "name": "Envelope Filter",
+      "category": "filter",
+      "params": [
+        "SENS",
+        "ATTACK",
+        "DECAY",
+        "LP/BP/HP",
+        "LEVEL",
+        "FREQ",
+        "FREQ DEPTH",
+        "RESO",
+        "MIX"
+      ],
+      "notes": "QC: Filter",
+      "verified": true
+    },
+    {
+      "name": "Envelope Filter (S/C)",
+      "category": "filter",
+      "params": [
+        "SENS",
+        "ATTACK",
+        "DECAY",
+        "LP/BP/HP",
+        "LEVEL",
+        "FREQ",
+        "FREQ DEPTH",
+        "RESO",
+        "MIX",
+        "SOURCE"
+      ],
+      "notes": "QC: Filter",
+      "verified": true
+    },
+    {
+      "name": "Foog",
+      "category": "filter",
+      "params": [
+        "DRIVE",
+        "DECAY",
+        "ENV AMOUNT",
+        "CUTOFF",
+        "RESONANCE",
+        "MIX",
+        "FILTER",
+        "LEVEL"
+      ],
+      "notes": "QC: Filter · Based on Moog® Moogerfooger® MF-101",
+      "verified": true
+    },
+    {
+      "name": "Love Meat",
+      "category": "filter",
+      "params": [
+        "SENSITIVITY",
+        "ATTACK",
+        "DECAY",
+        "COLOR",
+        "INTENSITY",
+        "BLEND",
+        "TRIG DIRECTION",
+        "TRIGGER MODE",
+        "FILTER CUTOFF",
+        "FILTER TYPE",
+        "LEVEL"
+      ],
+      "notes": "QC: Filter · Based on Lovetone® Meatball®",
+      "verified": true
+    },
+    {
+      "name": "Dual (M)",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY",
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY",
+        "ROOM MIX",
+        "PRE DELAY",
+        "REV HI PASS",
+        "REV LOW PASS",
+        "SIZE",
+        "GLOBAL OUTPUT"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Dual (M) Lite",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY",
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY",
+        "GLOBAL OUTPUT"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Dual (ST)",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "BALANCE",
+        "DELAY",
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "BALANCE",
+        "DELAY",
+        "ROOM MIX",
+        "PRE DELAY",
+        "REV HI PASS",
+        "REV LOW PASS",
+        "SIZE",
+        "GLOBAL OUTPUT"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Dual (ST) Lite",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "BALANCE",
+        "DELAY",
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "BALANCE",
+        "DELAY",
+        "GLOBAL OUTPUT"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Single (M)",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY",
+        "ROOM MIX",
+        "PRE DELAY",
+        "REV HI PASS",
+        "REV LOW PASS",
+        "SIZE"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Single (M) Lite",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "PAN",
+        "DELAY"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Single (ST)",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "DELAY",
+        "ROOM MIX",
+        "PRE DELAY",
+        "REV HI PASS",
+        "REV LOW PASS",
+        "SIZE"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "Single (ST) Lite",
+      "category": "ir",
+      "params": [
+        "LEVEL",
+        "HI PASS",
+        "LOW PASS",
+        "DELAY"
+      ],
+      "notes": "QC: IRLoaders",
+      "verified": true
+    },
+    {
+      "name": "2-Track Looper",
+      "category": "looper",
+      "params": [
+        "REC_OVERDUB_1",
+        "PLAY_STOP_1",
+        "UNDO_1",
+        "REVERSE_1",
+        "REC_OVERDUB_2",
+        "PLAY_STOP_2",
+        "UNDO_2",
+        "REVERSE_2"
+      ],
+      "notes": "QC: Loopers",
+      "verified": true
+    },
+    {
+      "name": "Looper X",
+      "category": "looper",
+      "params": [
+        "PLAYBACK LEVEL",
+        "OVERDUB LEVEL",
+        "HIGH PASS",
+        "LOW PASS",
+        "THRESHOLD",
+        "RECORD MODE",
+        "OVERDUB MODE",
+        "DUPLICATE MODE",
+        "PUNCH MODE",
+        "ROUTING MODE",
+        "QUANTIZE",
+        "MIDI CLOCK START",
+        "PRE ROLL",
+        "METRONOME MUTE",
+        "REC. LENGTH"
+      ],
+      "notes": "QC: Loopers",
+      "verified": true
+    },
+    {
+      "name": "Chief CE2W (M)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "TYPE",
+        "OUT MODE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on BOSS® CE2W®",
+      "verified": true
+    },
+    {
+      "name": "Chief CE2W (ST)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "TYPE",
+        "WIDTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on BOSS® CE2W®",
+      "verified": true
+    },
+    {
+      "name": "Chief DC2W (M)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "MODE",
+        "TYPE",
+        "DRIVE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on BOSS® DC-2W®",
+      "verified": true
+    },
+    {
+      "name": "Chief DC2W (ST)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "MODE",
+        "TYPE",
+        "DRIVE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on BOSS® DC-2W®",
+      "verified": true
+    },
+    {
+      "name": "Chief DC2W PCOM",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Chorus 229T",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "WIDTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on TC Electronic® 2290®",
+      "verified": true
+    },
+    {
+      "name": "Chorus Engine",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY",
+        "DEPTH",
+        "MORPH",
+        "RANDOM",
+        "VOICE MODE",
+        "TONE",
+        "TONE FREQ",
+        "LOW PASS",
+        "HIGH PASS",
+        "WIDTH",
+        "DRIVE TYPE",
+        "DRIVE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Digital Flanger",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "DEPTH",
+        "DELAY",
+        "FEEDBACK",
+        "POLARITY",
+        "WIDTH",
+        "DRIVE",
+        "VOLUME",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Dream Chorus (M)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "SPEED",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "MODE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on TC Electronic® The Dreamscape®",
+      "verified": true
+    },
+    {
+      "name": "Dream Chorus (ST)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "SPEED",
+        "SYNC",
+        "SYNC NOTE",
+        "DEPTH",
+        "MODE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on TC Electronic® The Dreamscape®",
+      "verified": true
+    },
+    {
+      "name": "Dual Chorus",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "MODE",
+        "RATE",
+        "DEPTH",
+        "WIDTH",
+        "TONE",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Flanger Engine",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "DELAY",
+        "DEPTH",
+        "THR ZERO",
+        "FEEDBACK",
+        "WAVEFORM",
+        "DUTY CYCLE",
+        "SKEW",
+        "SMOOTHING",
+        "LOW PASS",
+        "HIGH PASS",
+        "WIDTH",
+        "RESONANCE",
+        "COLOR",
+        "INTENSITY",
+        "DRIVE TYPE",
+        "DRIVE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Flangerish",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "DEPTH",
+        "FEEDBACK",
+        "WIDTH",
+        "DRIVE",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Harmonic Tremolo",
+      "category": "mod",
+      "params": [
+        "RATE",
+        "DEPTH",
+        "WAVEFORM",
+        "DUTY CYCLE",
+        "SMOOTHING",
+        "LFO ACTIVE",
+        "FADE IN",
+        "FADE OUT",
+        "BOOST",
+        "LP XOVER",
+        "HP XOVER",
+        "SYNC",
+        "SYNC NOTE",
+        "SYNC ON"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Micro Processor (ST)",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "SYNC",
+        "DELAY TIME A",
+        "DELAY TIME B",
+        "SYNC NOTE A",
+        "SYNC NOTE B",
+        "MOD SOURCE",
+        "LFO RATE",
+        "MOD DEPTH",
+        "ENV GAIN",
+        "FEEDBACK",
+        "X-FEEDBACK",
+        "PITCH A",
+        "PITCH B",
+        "A/B PITCH MIX",
+        "TONE",
+        "OUTPUT",
+        "TRAILS"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "MX Flanger",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "MANUAL",
+        "WIDTH",
+        "SPEED",
+        "SYNC",
+        "SYNC NOTE",
+        "REGEN",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on MXR® M-117R Flanger®",
+      "verified": true
+    },
+    {
+      "name": "MX Phase 95",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "SPEED",
+        "SYNC",
+        "SYNC NOTE",
+        "TYPE",
+        "MODE",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on MXR® Phase 95®",
+      "verified": true
+    },
+    {
+      "name": "MX Vibe",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "VIBE",
+        "SPEED",
+        "SYNC",
+        "SYNC NOTE",
+        "LEVEL",
+        "DEPTH",
+        "OUTPUT"
+      ],
+      "notes": "QC: Modulation · Based on MXR® Uni-Vibe®",
+      "verified": true
+    },
+    {
+      "name": "NuVibes",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "RATE",
+        "INTENSITY",
+        "WIDTH",
+        "SHAPE",
+        "DRIVE",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Pattern Tremolo",
+      "category": "mod",
+      "params": [
+        "SYNC",
+        "RATE",
+        "SYNC NOTE",
+        "SWING",
+        "DEPTH",
+        "SMOOTH",
+        "PING PONG",
+        "RETRIGGER",
+        "OUTPUT",
+        "STEPS",
+        "STEP 1",
+        "STEP 2",
+        "STEP 3",
+        "STEP 4",
+        "STEP 5",
+        "STEP 6",
+        "STEP 7",
+        "STEP 8",
+        "STEP 9",
+        "STEP 10",
+        "STEP 11",
+        "STEP 12",
+        "STEP 13",
+        "STEP 14",
+        "STEP 15",
+        "STEP 16"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Phaser",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "SPEED",
+        "WIDTH",
+        "DRIVE",
+        "DEPTH",
+        "MANUAL",
+        "RESONANCE",
+        "OUTPUT",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Rotary",
+      "category": "mod",
+      "params": [
+        "SPEED",
+        "SLOW SPEED",
+        "FAST SPEED",
+        "ACCELERATION",
+        "SPEAKER BALANCE",
+        "DRIVE",
+        "BRIGHTNESS",
+        "HORN MIC WIDTH",
+        "SYNC",
+        "SLOW NOTE",
+        "FAST NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Tremolo",
+      "category": "mod",
+      "params": [
+        "RATE",
+        "DEPTH",
+        "WAVEFORM",
+        "DUTY CYCLE",
+        "WIDTH",
+        "SMOOTHING",
+        "LFO ACTIVE",
+        "FADE IN",
+        "FADE OUT",
+        "BOOST",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Vibrato",
+      "category": "mod",
+      "params": [
+        "RATE",
+        "DEPTH",
+        "WIDTH",
+        "LFO ACTIVE",
+        "FADE IN",
+        "FADE OUT",
+        "SYNC",
+        "SYNC NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Vintage Chorus",
+      "category": "mod",
+      "params": [
+        "MIX",
+        "MODE",
+        "CHR RATE",
+        "VIB RATE",
+        "VIB DEPTH",
+        "WIDTH",
+        "SYNC",
+        "CHR NOTE",
+        "VIB NOTE"
+      ],
+      "notes": "QC: Modulation",
+      "verified": true
+    },
+    {
+      "name": "Bit-Crusher (ST)",
+      "category": "morph",
+      "params": [
+        "OUTPUT",
+        "DRY",
+        "WET",
+        "RESAMPLER",
+        "BIT DEPTH",
+        "SHAPE",
+        "TONE"
+      ],
+      "notes": "QC: Morph",
+      "verified": true
+    },
+    {
+      "name": "Bit-Crusher Engine (M)",
+      "category": "morph",
+      "params": [
+        "OUTPUT",
+        "DRY",
+        "WET",
+        "RESAMPLER",
+        "FREQ. MULTI",
+        "DISSONANCE",
+        "PITCH TRACKING",
+        "BIT DEPTH",
+        "SHAPE",
+        "TONE"
+      ],
+      "notes": "QC: Morph",
+      "verified": true
+    },
+    {
+      "name": "Freeze",
+      "category": "morph",
+      "params": [
+        "ON / OFF",
+        "MOMENTARY",
+        "ATTACK",
+        "RELEASE",
+        "DRY GAIN",
+        "FREEZE GAIN",
+        "HIGH PASS",
+        "LOW PASS"
+      ],
+      "notes": "QC: Morph",
+      "verified": true
+    },
+    {
+      "name": "Glitch",
+      "category": "morph",
+      "params": [
+        "MODE",
+        "SYNC SOURCE",
+        "BLOCK TEMPO",
+        "MIX",
+        "FILTER",
+        "LOOP LENGTH",
+        "READ POINT",
+        "GRAIN LENGTH",
+        "G. OCCURRENCE",
+        "PITCH AMT.",
+        "PITCH PATTERN",
+        "CHAOS",
+        "TRAILS"
+      ],
+      "notes": "QC: Morph",
+      "verified": true
+    },
+    {
+      "name": "Phase-Locked Loop",
+      "category": "morph",
+      "params": [
+        "OUTPUT",
+        "DRY LEVEL",
+        "UNISON LEVEL",
+        "MUL. LEVEL",
+        "DIV. LEVEL",
+        "MUL. SOURCE",
+        "DIV. SOURCE",
+        "MULTIPLIER",
+        "DIVIDER",
+        "RESPONSE",
+        "STABILITY",
+        "THRESHOLD",
+        "TRAILS GATE",
+        "INSTRUMENT"
+      ],
+      "notes": "QC: Morph · Based on Data Corrupter® by Earth Quaker Devices®",
+      "verified": true
+    },
+    {
+      "name": "Ring Modulator",
+      "category": "morph",
+      "params": [
+        "MIX",
+        "PITCH TRACKER",
+        "FREQUENCY",
+        "MULTIPLIER",
+        "OFFSET",
+        "OUTPUT"
+      ],
+      "notes": "QC: Morph",
+      "verified": true
+    },
+    {
+      "name": "Aggi Sub Octaver",
+      "category": "pitch",
+      "params": [
+        "OUTPUT",
+        "CLEAN LEVEL",
+        "CLEAN TONE",
+        "OCTAVE LEVEL",
+        "OCTAVE FILTER"
+      ],
+      "notes": "QC: Pitch · Based on Aguilar® Octamizer®",
+      "verified": true
+    },
+    {
+      "name": "Chief OC2",
+      "category": "pitch",
+      "params": [
+        "OUTPUT",
+        "DRY",
+        "OCT 1",
+        "OCT 2"
+      ],
+      "notes": "QC: Pitch · Based on BOSS® OC-2",
+      "verified": true
+    },
+    {
+      "name": "Minivoicer",
+      "category": "pitch",
+      "params": [
+        "MIX",
+        "ROOT",
+        "MODE",
+        "TUNING",
+        "QUANTIZE",
+        "V1 ACTIVE",
+        "V1 LEVEL",
+        "V1 INTERVAL",
+        "V1 PAN",
+        "V2 ACTIVE",
+        "V2 LEVEL",
+        "V2 INTERVAL",
+        "V2 PAN",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIDI",
+        "GLISSANDO",
+        "OUTPUT",
+        "V1 SEMIT",
+        "V2 SEMIT",
+        "MIDI CH"
+      ],
+      "notes": "QC: Pitch",
+      "verified": true
+    },
+    {
+      "name": "Multivoicer",
+      "category": "pitch",
+      "params": [
+        "DI LEVEL",
+        "KEY",
+        "SCALE",
+        "TUNING",
+        "QUANTIZE",
+        "V1 ACTIVE",
+        "V1 LEVEL",
+        "V1 INTERVAL",
+        "V1 DETUNE",
+        "V1 DELAY",
+        "V1 PAN",
+        "V2 ACTIVE",
+        "V2 LEVEL",
+        "V2 INTERVAL",
+        "V2 DETUNE",
+        "V2 DELAY",
+        "V2 PAN",
+        "V3 ACTIVE",
+        "V3 LEVEL",
+        "V3 INTERVAL",
+        "V3 DETUNE",
+        "V3 DELAY",
+        "V3 PAN",
+        "V4 ACTIVE",
+        "V4 LEVEL",
+        "V4 INTERVAL",
+        "V4 DETUNE",
+        "V4 DELAY",
+        "V4 PAN",
+        "TONE",
+        "GLISSANDO",
+        "UNISON",
+        "WIDTH",
+        "OUTPUT",
+        "V1 SEMITONES",
+        "V2 SEMITONES",
+        "V3 SEMITONES",
+        "V4 SEMITONES",
+        "LEVEL",
+        "PAN",
+        "DETUNE",
+        "DELAY",
+        "VOICE VIEW",
+        "VOICING",
+        "MIDI CH",
+        "SOURCE"
+      ],
+      "notes": "QC: Pitch",
+      "verified": true
+    },
+    {
+      "name": "Pitch Correction",
+      "category": "pitch",
+      "params": [
+        "ROOT",
+        "MODE",
+        "TUNING",
+        "QUANTIZE",
+        "GLISSANDO",
+        "HIGH PASS",
+        "LOW PASS",
+        "OUTPUT"
+      ],
+      "notes": "QC: Pitch",
+      "verified": true
+    },
+    {
+      "name": "Pitch Shifter",
+      "category": "pitch",
+      "params": [
+        "MIX",
+        "PITCH COARSE",
+        "PITCH FINE"
+      ],
+      "notes": "QC: Pitch",
+      "verified": true
+    },
+    {
+      "name": "Poly Octaver",
+      "category": "pitch",
+      "params": [
+        "DRY",
+        "OCT",
+        "SUB"
+      ],
+      "notes": "QC: Pitch · Based on Electro-Harmonix® Micro POG®",
+      "verified": true
+    },
+    {
+      "name": "Subharmonic Synth",
+      "category": "pitch",
+      "params": [
+        "OUTPUT",
+        "DRY",
+        "OCTAVE",
+        "CHARACTER",
+        "LOW",
+        "SUB"
+      ],
+      "notes": "QC: Pitch · Based on DOD® Meatbox®",
+      "verified": true
+    },
+    {
+      "name": "Transpose",
+      "category": "pitch",
+      "params": [
+        "SEMITONES"
+      ],
+      "notes": "QC: Pitch",
+      "verified": true
+    },
+    {
+      "name": "Wham",
+      "category": "pitch",
+      "params": [
+        "MIX",
+        "PEDAL",
+        "HEEL PITCH 1",
+        "TOE PITCH 1",
+        "HEEL PITCH 2",
+        "TOE PITCH 2",
+        "BLEND"
+      ],
+      "notes": "QC: Pitch · Based on Digitech® Whammy®",
+      "verified": true
+    },
+    {
+      "name": "Ambience",
+      "category": "reverb",
+      "params": [
+        "SIZE",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Blossom (ST)",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "EXTRA E.R.",
+        "E.R. LENGTH",
+        "DIFFUSION",
+        "BASS",
+        "TREBLE",
+        "DUCKING",
+        "GAIN REDUCTION",
+        "MODULATION",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb · Based on BigSky® by Strymon® ('Bloom' Mode)",
+      "verified": true
+    },
+    {
+      "name": "Cave",
+      "category": "reverb",
+      "params": [
+        "DECAY",
+        "PRE DELAY",
+        "DAMPING",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Default Reverb",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Hall",
+      "category": "reverb",
+      "params": [
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Mind Hall",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "DAMPING",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Modulated",
+      "category": "reverb",
+      "params": [
+        "DECAY",
+        "PRE DELAY",
+        "MOD SPEED",
+        "MOD DEPTH",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Nordic Concert Hall (ST)",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "SIZE",
+        "H-SHELF GAIN",
+        "HIGH PASS",
+        "LOW PASS",
+        "BASS FREQ",
+        "BASS MULT",
+        "H-SHELF FREQ",
+        "REV ATTACK",
+        "EARLY DIFF",
+        "LATE DIFF",
+        "MOD RATE",
+        "MOD DEPTH",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb · Based on Valhalla VintageVerb™ by Valhalla DSP® ('Concert Hall' Mode)",
+      "verified": true
+    },
+    {
+      "name": "Plate",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "LF DAMPING",
+        "HF DAMPING",
+        "MOD DEPTH",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Plate Lush",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "LF DAMPING",
+        "HF DAMPING",
+        "MOD DEPTH",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Plate Tight",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "LF DAMPING",
+        "HF DAMPING",
+        "MOD DEPTH",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Room",
+      "category": "reverb",
+      "params": [
+        "DECAY",
+        "PRE DELAY",
+        "HIGH PASS",
+        "LOW PASS",
+        "MIX",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Shimmer",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "BRIGHTNESS",
+        "FEEDBACK",
+        "PITCH",
+        "TRAILS",
+        "PRE DELAY",
+        "DAMPING",
+        "HIGH PASS",
+        "RAND PITCH",
+        "MOD SPEED",
+        "MOD DEPTH"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Spring (M)",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DAMPING",
+        "TONE",
+        "BOING",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Spring (ST)",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DAMPING",
+        "TONE",
+        "BOING",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Spring Reverb Engine (M)",
+      "category": "reverb",
+      "params": [
+        "INPUT GAIN",
+        "HIGH PASS",
+        "LOW PASS",
+        "CHIRP DECAY",
+        "DIFF DECAY",
+        "CHIRP LEVEL",
+        "DIFF LEVEL",
+        "TANK TYPE",
+        "MIX",
+        "OUTPUT GAIN",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Spring Reverb Engine (ST)",
+      "category": "reverb",
+      "params": [
+        "INPUT GAIN",
+        "HIGH PASS",
+        "LOW PASS",
+        "CHIRP DECAY",
+        "DIFF DECAY",
+        "CHIRP LEVEL",
+        "DIFF LEVEL",
+        "TANK TYPE",
+        "MIX",
+        "OUTPUT GAIN",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb",
+      "verified": true
+    },
+    {
+      "name": "Studio Plate 70 (ST)",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "DECAY",
+        "PRE DELAY",
+        "SIZE",
+        "H-SHELF GAIN",
+        "HIGH PASS",
+        "LOW PASS",
+        "BASS FREQ",
+        "BASS MULT",
+        "H-SHELF FREQ",
+        "REV ATTACK",
+        "EARLY DIFF",
+        "LATE DIFF",
+        "MOD RATE",
+        "MOD DEPTH",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb · Based on PCM70™ by Lexicon® ('Rich Plate' Programs)",
+      "verified": true
+    },
+    {
+      "name": "Vintage Digital",
+      "category": "reverb",
+      "params": [
+        "MIX",
+        "SIZE",
+        "PRE DELAY",
+        "DECAY",
+        "HF DAMPING",
+        "MODULATION",
+        "HIGH PASS",
+        "LOW PASS",
+        "FREEZE",
+        "TRAILS"
+      ],
+      "notes": "QC: Reverb · Based on Bam Space Generator™ by Oto Machines®",
+      "verified": true
+    },
+    {
+      "name": "Overlord Synth",
+      "category": "synth",
+      "params": [
+        "MIX",
+        "SENSITIVITY",
+        "ENV. RETRIGGER",
+        "TUNING",
+        "ROOT",
+        "SCALE",
+        "OSC 1 LEVEL",
+        "OSC 1 STEPS",
+        "OSC 1 DETUNE",
+        "OSC 2 LEVEL",
+        "OSC 2 STEPS",
+        "OSC 2 DETUNE",
+        "UNISON SOURCE",
+        "UNI. AMOUNT",
+        "UNI. DETUNE",
+        "UNI. WIDTH",
+        "FILTER",
+        "SLOPE",
+        "CUTOFF",
+        "RESONANCE",
+        "DRIVE",
+        "F.E. AMOUNT",
+        "F.E. DCY/ATCK",
+        "F.E. SUSTAIN",
+        "ENV. DCY/ATCK",
+        "ENV. SUSTAIN",
+        "GATE",
+        "OUTPUT",
+        "GLIDE",
+        "S/C SOURCE",
+        "ARPEGGIATOR",
+        "ARP PATTERN",
+        "OCTAVE",
+        "FREE RATE",
+        "SYNC",
+        "SYNC NOTE",
+        "MIDI CH."
+      ],
+      "notes": "QC: Synth · From 'Archetype: Rabea®' by Neural DSP®",
+      "verified": true
+    },
+    {
+      "name": "Adaptive Gate",
+      "category": "utility",
+      "params": [
+        "NOISE REDUCTION"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Adaptive Gate (S/C)",
+      "category": "utility",
+      "params": [
+        "NOISE REDUCTION",
+        "SOURCE"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Doubler",
+      "category": "utility",
+      "params": [
+        "SPREAD",
+        "DRY LEVEL",
+        "FX LEVEL",
+        "TRIGGER",
+        "INPUT"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Gain",
+      "category": "utility",
+      "params": [
+        "LEVEL",
+        "PAN",
+        "PHASE INVERT"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Phase Doctor",
+      "category": "utility",
+      "params": [
+        "Ø POLARITY",
+        "Ø ADJUST",
+        "Ø CENTER",
+        "Ø SHIFT",
+        "STEREO LINK",
+        "Ø POLARITY R",
+        "Ø ADJUST R",
+        "Ø CENTER R",
+        "Ø SHIFT R"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Simple Gate",
+      "category": "utility",
+      "params": [
+        "THRESHOLD"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Transparent Blend",
+      "category": "utility",
+      "params": [
+        "BLEND",
+        "OUTPUT",
+        "SOURCE",
+        "BLEND LEVEL"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Utility Gate",
+      "category": "utility",
+      "params": [
+        "THRESHOLD",
+        "ATTACK",
+        "HOLD",
+        "RELEASE",
+        "RANGE"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Volume",
+      "category": "utility",
+      "params": [
+        "LEVEL",
+        "CURVE"
+      ],
+      "notes": "QC: Utility",
+      "verified": true
+    },
+    {
+      "name": "Auto Wah",
+      "category": "wah",
+      "params": [
+        "SENSITIVITY",
+        "ATTACK",
+        "RELEASE"
+      ],
+      "notes": "QC: Wah",
+      "verified": true
+    },
+    {
+      "name": "Bad Horse",
+      "category": "wah",
+      "params": [
+        "WAH"
+      ],
+      "notes": "QC: Wah · Based on Morley® Bad Horsie®",
+      "verified": true
+    },
+    {
+      "name": "Bass Wah",
+      "category": "wah",
+      "params": [
+        "WAH"
+      ],
+      "notes": "QC: Wah",
+      "verified": true
+    },
+    {
+      "name": "Bubba Wah",
+      "category": "wah",
+      "params": [
+        "WAH"
+      ],
+      "notes": "QC: Wah · Based on Dunlop® Budda Budwah®",
+      "verified": true
+    },
+    {
+      "name": "Crying Clyde Wah",
+      "category": "wah",
+      "params": [
+        "WAH"
+      ],
+      "notes": "QC: Wah · Based on Dunlop® Cry Baby® Clyde McCoy",
+      "verified": true
+    },
+    {
+      "name": "Crying Wah",
+      "category": "wah",
+      "params": [
+        "WAH"
+      ],
+      "notes": "QC: Wah · Based on Dunlop® Cry Baby® GCB-95®",
+      "verified": true
+    },
+    {
+      "name": "Crying Wah From Hell",
+      "category": "wah",
+      "params": [
+        "WAH",
+        "RANGE",
+        "Q",
+        "FINE TUNE",
+        "BOOST",
+        "BOOST LEVEL"
+      ],
+      "notes": "QC: Wah · Based on Dunlop® DB01 Dime® Cry Baby® From Hell",
+      "verified": true
+    }
+  ]
+}

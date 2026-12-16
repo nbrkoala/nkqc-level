@@ -1,0 +1,96 @@
+# NKQC Level
+
+Nivelador de volume das cenas do **Quad Cortex** (Neural DSP), com medição do áudio real pela USB.
+
+O app troca de cena por MIDI, grava a saída USB, mede RMS/pico e calcula o ajuste de cada cena
+tendo a cena mais alta como referência, com teto de pico em **−0,6 dBFS** e limite de **±12 dB**
+do bloco Gain. O ajuste é aplicado no bloco Gain escolhido no layout do preset, por cena.
+
+## Requisitos
+
+- Python 3.10+ (usa tkinter da instalação)
+- Windows (MIDI via winmm e captura dshow); o resto funciona em macOS/Linux
+- `ffmpeg` no PATH para gravar a saída USB
+- `qc-mcp` (opcional) para controle direto por USB-HID
+
+## Interface gráfica
+
+```bash
+python -m nkqctone gui
+```
+
+Também dá para abrir sem console com duplo clique em `NKQCLevel.pyw` (ou `NKQCLevel.bat`).
+
+A aba **Nivelamento** tem:
+
+- **Quad Cortex** — conecta por USB-HID (automático), mostra preset, cena atual e o
+  **layout 4×8 do preset**, onde você escolhe onde entra o bloco Gain;
+- **Cenas a medir** (A–H), segundos por cena (padrão 4), espera após trocar de cena, porta/canal MIDI;
+- **Saída do teste** — quais pares USB capturar (1+2, 3+4, 5+6, 7+8) e o botão *Testar saídas*
+  (grava 2 s de cada par e mostra qual tem som);
+- **Iniciar medição** — roda tudo e, no fim, abre a janela com o ajuste por cena para aplicar no QC.
+
+Depois de aplicar, salve o preset no próprio Quad Cortex.
+
+## Controle direto (USB-HID)
+
+A integração usa o pacote [`qc-mcp`](https://github.com/lexasoft123/qc-mcp) (MIT), que fala o
+protocolo do Cortex Control:
+
+```bash
+pip install "git+https://github.com/lexasoft123/qc-mcp"
+```
+
+Com ele instalado, o app lê o preset ao vivo, cria/edita o bloco Gain e escreve os níveis por cena.
+
+## Linha de comando
+
+```bash
+python -m nkqctone level --scene "A=grav_a.wav" --scene "B=grav_b.wav" --match --out out
+python -m nkqctone capture --label cena --seconds 15 --analyze
+python -m nkqctone midi list
+python -m nkqctone midi scene --name H        # CC 43 = 7
+python -m nkqctone midi preset --preset 3G    # Program Change 22
+python -m nkqctone session --scenes A,B,C --seconds 4
+python -m nkqctone gui
+```
+
+Mapa MIDI usado (confirmado no aparelho): cenas `CC 43` 0–7; preset por Program Change
+(8 por banco, `22` = `3G`); footswitches `CC 35–42`; modo `CC 47`; tap `CC 44`; tuner `CC 45`;
+Gig View `CC 46`. O QC não devolve eco das mensagens.
+
+## Estrutura
+
+```
+nkqctone/
+  audio.py       leitura de WAV (streaming) e análise espectral (stdlib)
+  capture.py     captura de áudio via ffmpeg/dshow
+  gui.py         interface gráfica (tkinter)
+  level.py       medição, plano de nivelamento e referência por cena
+  midi.py        controle MIDI do QC via winmm (stdlib)
+  models.py      catálogo de modelos do QC
+  qc_direct.py   controle USB-HID do QC (opcional, via qc-mcp)
+  render.py      relatório de nivelamento em HTML
+  session.py     sessão guiada de nivelamento
+  util.py        slug e gravação de HTML
+  cli.py         linha de comando
+data/
+  catalog.json   catálogo oficial de modelos e parâmetros do QC
+tests/
+  test_gui.py  test_level.py  test_midi.py  test_qc_direct.py  test_smoke.py
+```
+
+## Testes
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Limites
+
+- A medição usa RMS como aproximação de loudness; o teto de pico protege contra saturação.
+- O ajuste é relativo à cena mais alta do preset: se uma cena já estiver muito baixa, o ganho
+  é limitado a +12 dB (e o app avisa que a cena ficou limitada).
+- O roteamento entre linhas usa a porta 16 (linha 1 → linha 3, confirmada na tela do QC); a
+  montagem fica em 2 linhas porque o mapa de portas da linha 3 para a 4 não é documentado.
+- O controle direto depende do `qc-mcp` instalado e do QC ligado por USB.
