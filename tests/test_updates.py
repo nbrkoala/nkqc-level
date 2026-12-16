@@ -60,5 +60,59 @@ class ReleaseTests(unittest.TestCase):
             self.assertIsNone(updates.check())
 
 
+class InstallerTests(unittest.TestCase):
+    def test_installer_asset_is_the_setup_exe(self):
+        release = {
+            "assets": [
+                {"name": "leia-me.txt", "url": "https://x/leia.txt", "size": 10},
+                {"name": "NKQC-Level-Setup-1.7.1.exe", "url": "https://x/setup.exe", "size": 99},
+            ]
+        }
+        anexo = updates.installer_asset(release)
+        self.assertEqual(anexo["name"], "NKQC-Level-Setup-1.7.1.exe")
+        self.assertIsNone(updates.installer_asset({"assets": []}))
+
+    def test_download_writes_the_file_with_progress(self):
+        import tempfile
+        from pathlib import Path
+
+        resposta = mock.MagicMock()
+        resposta.headers = {"Content-Length": "10"}
+        resposta.read.side_effect = [b"12345", b"67890", b""]
+        resposta.__enter__ = lambda self: self
+        resposta.__exit__ = lambda *args: False
+        vistos = []
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            updates.urllib.request, "urlopen", return_value=resposta
+        ):
+            destino = updates.download(
+                "https://x/setup.exe", Path(tmp) / "setup.exe", progresso=vistos.append
+            )
+            self.assertEqual(destino.read_bytes(), b"1234567890")
+        self.assertEqual(vistos[-1], 100.0)
+
+    def test_latest_release_reads_assets(self):
+        dados = {
+            "tag_name": "v9.9.9",
+            "body": "",
+            "html_url": "",
+            "assets": [
+                {
+                    "name": "NKQC-Level-Setup-9.9.9.exe",
+                    "browser_download_url": "https://x/setup.exe",
+                    "size": 123,
+                }
+            ],
+        }
+        resposta = mock.MagicMock()
+        resposta.read.return_value = json.dumps(dados).encode()
+        resposta.__enter__ = lambda self: self
+        resposta.__exit__ = lambda *args: False
+        with mock.patch.object(updates.urllib.request, "urlopen", return_value=resposta):
+            release = updates.latest_release()
+        self.assertEqual(release["assets"][0]["name"], "NKQC-Level-Setup-9.9.9.exe")
+        self.assertEqual(release["assets"][0]["size"], 123)
+
+
 if __name__ == "__main__":
     unittest.main()

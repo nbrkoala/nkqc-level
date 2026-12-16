@@ -49,6 +49,11 @@
     "New version {version} available": "Nova versão {version} disponível",
     "Open on GitHub": "Abrir no GitHub",
     "Close": "Fechar",
+    "Update now": "Atualizar agora",
+    "Update": "Atualização",
+    "Downloading update...": "Baixando atualização...",
+    "Download failed: {error}": "Falha no download: {error}",
+    "The installer was downloaded. The app will close and the installer will open. Continue?": "O instalador foi baixado. O app vai fechar e o instalador vai abrir. Continuar?",
     "Reading the preset from the QC...": "Lendo o preset do QC...",
     "Applying adjustments to scenes...": "Aplicando ajustes nas cenas...",
     "Choose your language": "Escolha o seu idioma",
@@ -104,6 +109,10 @@
     "What's new": "Ver novedades",
     "New version {version} available": "Nueva versión {version} disponible",
     "Open on GitHub": "Abrir en GitHub",
-    "Close": "Cerrar"
+    "Close": "Cerrar",
+    "Update now": "Actualizar ahora",
+    "Update": "Actualización",
+    "Downloading update...": "Descargando actualización...",
+    "Download failed: {error}": "Error en la descarga: {error}"
   }
 }

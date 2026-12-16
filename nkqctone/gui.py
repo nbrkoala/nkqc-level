@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import queue
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -174,16 +175,81 @@ class App(tk.Tk):
         texto.insert("1.0", release.get("notes") or "")
         texto.configure(state="disabled")
         texto.pack(fill="both", expand=True)
+        progresso_var = tk.DoubleVar(value=0.0)
+        ttk.Progressbar(body, variable=progresso_var, maximum=100).pack(
+            fill="x", pady=(8, 0)
+        )
+        estado = tk.StringVar(value="")
+        ttk.Label(body, textvariable=estado, foreground=self.palette["muted"]).pack(
+            anchor="w"
+        )
         botoes = ttk.Frame(body)
         botoes.pack(fill="x", pady=(8, 0))
+        anexo = updates.installer_asset(release)
+        ttk.Button(
+            botoes,
+            text=i18n.tr("Update now"),
+            command=lambda: self._download_and_install(
+                dialog, anexo, progresso_var, estado
+            ),
+            state="normal" if anexo else "disabled",
+        ).pack(side="left")
         ttk.Button(
             botoes,
             text=i18n.tr("Open on GitHub"),
             command=lambda: webbrowser.open(release.get("url") or updates.WEB),
-        ).pack(side="left")
+        ).pack(side="left", padx=8)
         ttk.Button(botoes, text=i18n.tr("Close"), command=dialog.destroy).pack(
             side="right"
         )
+
+    def _download_and_install(self, dialog, anexo, progresso_var, estado) -> None:
+        """Baixa o instalador da release e abre para atualizar (o app fecha)."""
+        if not anexo or not anexo.get("url"):
+            return
+        destino = Path(tempfile.gettempdir()) / anexo["name"]
+
+        def mostrar_progresso(valor: float) -> None:
+            progresso_var.set(valor)
+
+        def work() -> None:
+            try:
+                updates.download(
+                    anexo["url"],
+                    destino,
+                    progresso=lambda valor: self.after(
+                        0, lambda: mostrar_progresso(valor)
+                    ),
+                )
+            except Exception as exc:  # noqa: BLE001 - mostra na janela
+                self.after(
+                    0,
+                    lambda: estado.set(
+                        i18n.tr("Download failed: {error}", error=exc)
+                    ),
+                )
+                return
+            self.after(0, lambda: self._run_installer(dialog, destino))
+
+        estado.set(i18n.tr("Downloading update..."))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _run_installer(self, dialog, caminho: Path) -> None:
+        if not messagebox.askyesno(
+            i18n.tr("Update"),
+            i18n.tr(
+                "The installer was downloaded. The app will close and the installer "
+                "will open. Continue?"
+            ),
+        ):
+            return
+        try:
+            subprocess.Popen([str(caminho), "/SILENT", "/NORESTART"])
+        except OSError as exc:
+            messagebox.showerror(i18n.tr("Update"), str(exc))
+            return
+        dialog.destroy()
+        self.destroy()
 
     # ---------------------------------------------------------------- tema
     def _apply_theme(self) -> None:
