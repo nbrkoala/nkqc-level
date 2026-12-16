@@ -9,8 +9,14 @@ python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
 
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
 if ($null -eq $iscc) {
-    $caminho = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-    if (Test-Path $caminho) { $iscc = Get-Item $caminho }
+    $possiveis = @(
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    )
+    foreach ($caminho in $possiveis) {
+        if (Test-Path $caminho) { $iscc = Get-Item $caminho; break }
+    }
 }
 
 if ($null -eq $iscc) {
