@@ -4,8 +4,15 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 Write-Host "1/3 - Gerando o executável (PyInstaller)..."
+# Os descritores do qc-mcp são dados do pacote: sem eles o exe cai no
+# fallback 'extract_protos' e não conecta no Quad Cortex.
+$qc = (python -c "import qc_mcp, pathlib; print(pathlib.Path(qc_mcp.__file__).parent)").Trim()
+Write-Host "      qc-mcp em $qc"
 python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
-    --add-data "data;data" NKQCLevel.pyw
+    --add-data "data;data" `
+    --add-data "$qc\descriptors;qc_mcp\descriptors" `
+    --add-data "$qc\ModelRepo.xml;qc_mcp" `
+    NKQCLevel.pyw
 
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
 if ($null -eq $iscc) {
