@@ -92,6 +92,8 @@ nkqctone/
   cli.py         linha de comando
 data/
   catalog.json   catálogo oficial de modelos e parâmetros do QC
+assets/
+  icon.svg / icon.png / icon.ico / icon.icns   ícone oficial (gerado por scripts/make_icon.py)
 tests/
   test_gui.py  test_level.py  test_midi.py  test_qc_direct.py  test_smoke.py
 ```

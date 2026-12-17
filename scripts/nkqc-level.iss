@@ -1,9 +1,9 @@
 ; Instalador do NKQC Level para Windows (Inno Setup).
-; Gere o executável antes:  pyinstaller --windowed --name "NKQC Level" --add-data "data;data" NKQCLevel.pyw
+; Gere o executável antes:  pyinstaller --windowed --name "NKQC Level" --icon "assets\icon.ico" --add-data "data;data" --add-data "assets;assets" NKQCLevel.pyw
 ; Depois compile:           iscc scripts\nkqc-level.iss
 
 #define MyAppName "NKQC Level"
-#define MyAppVersion "1.8.0"
+#define MyAppVersion "1.8.1"
 #define MyAppPublisher "Neuber Koala"
 #define MyAppURL "https://github.com/nbrkoala/nkqc-level"
 #define MyAppExeName "NKQC Level.exe"
@@ -12,6 +12,7 @@
 AppId={{8E1C0B52-6A4F-4C2E-9F3B-7D1A5E9C2B10}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+SetupIconFile=..\assets\icon.ico
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}

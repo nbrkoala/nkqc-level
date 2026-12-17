@@ -9,7 +9,9 @@ Write-Host "1/3 - Gerando o executável (PyInstaller)..."
 $qc = (python -c "import qc_mcp, pathlib; print(pathlib.Path(qc_mcp.__file__).parent)").Trim()
 Write-Host "      qc-mcp em $qc"
 python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
+    --icon "assets\icon.ico" `
     --add-data "data;data" `
+    --add-data "assets;assets" `
     --add-data "$qc\descriptors;qc_mcp\descriptors" `
     --add-data "$qc\ModelRepo.xml;qc_mcp" `
     NKQCLevel.pyw

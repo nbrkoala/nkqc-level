@@ -1,0 +1,419 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#262a31"/>
+    <stop offset="0.45" stop-color="#15171c"/>
+    <stop offset="1" stop-color="#0a0b0e"/>
+  </linearGradient>
+  <radialGradient id="bgGlow" cx="0.28" cy="0.16" r="0.85">
+    <stop offset="0" stop-color="#4b5563" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#2b3038" stop-opacity="0.18"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rimGrad" x1="0" y1="0" x2="0.7" y2="1">
+    <stop offset="0" stop-color="#8b95a3"/>
+    <stop offset="0.35" stop-color="#3a3f47"/>
+    <stop offset="0.75" stop-color="#15171b"/>
+    <stop offset="1" stop-color="#2a2f37"/>
+  </linearGradient>
+  <linearGradient id="topRim" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+    <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.35"/>
+    <stop offset="0.7" stop-color="#ffffff" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+
+  <pattern id="baseHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="14" stroke="#ffffff" stroke-opacity="0.035" stroke-width="2"/>
+  </pattern>
+  <pattern id="brushed" width="6" height="6" patternUnits="userSpaceOnUse">
+    <line x1="0" y1="0.5" x2="6" y2="0.5" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  </pattern>
+  <pattern id="brushedYellow" width="7" height="7" patternUnits="userSpaceOnUse">
+    <line x1="0" y1="0.5" x2="7" y2="0.5" stroke="#7c4a03" stroke-opacity="0.08" stroke-width="1"/>
+  </pattern>
+
+  <linearGradient id="chassisTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#565d68"/>
+    <stop offset="0.35" stop-color="#3a3f47"/>
+    <stop offset="1" stop-color="#262a31"/>
+  </linearGradient>
+  <linearGradient id="chassisFront" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3d434c"/>
+    <stop offset="0.12" stop-color="#2b3038"/>
+    <stop offset="0.55" stop-color="#1e2127"/>
+    <stop offset="0.9" stop-color="#15171b"/>
+    <stop offset="1" stop-color="#0d0f12"/>
+  </linearGradient>
+  <radialGradient id="chassisSheen" cx="0.25" cy="0.2" r="0.9">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+    <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0.25"/>
+  </radialGradient>
+
+  <linearGradient id="silverRing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F3F4F6"/>
+    <stop offset="0.3" stop-color="#D1D5DB"/>
+    <stop offset="0.6" stop-color="#9CA3AF"/>
+    <stop offset="0.85" stop-color="#6b7280"/>
+    <stop offset="1" stop-color="#D1D5DB"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F3F4F6"/>
+    <stop offset="0.5" stop-color="#9CA3AF"/>
+    <stop offset="1" stop-color="#4b5563"/>
+  </linearGradient>
+  <radialGradient id="knobCap" cx="0.35" cy="0.28" r="0.85">
+    <stop offset="0" stop-color="#59616d"/>
+    <stop offset="0.45" stop-color="#333841"/>
+    <stop offset="1" stop-color="#121418"/>
+  </radialGradient>
+
+  <linearGradient id="screenGrad" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#11161d"/>
+    <stop offset="0.5" stop-color="#080b0f"/>
+    <stop offset="1" stop-color="#04060a"/>
+  </linearGradient>
+
+  <linearGradient id="yellowBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FEF08A"/>
+    <stop offset="0.06" stop-color="#FDE047"/>
+    <stop offset="0.16" stop-color="#FACC15"/>
+    <stop offset="0.55" stop-color="#EAB308"/>
+    <stop offset="0.88" stop-color="#CA8A04"/>
+    <stop offset="1" stop-color="#9a6703"/>
+  </linearGradient>
+  <linearGradient id="yellowSide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7c4a03" stop-opacity="0.55"/>
+    <stop offset="0.06" stop-color="#7c4a03" stop-opacity="0"/>
+    <stop offset="0.94" stop-color="#7c4a03" stop-opacity="0"/>
+    <stop offset="1" stop-color="#7c4a03" stop-opacity="0.55"/>
+  </linearGradient>
+  <linearGradient id="rubberGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3b4350"/>
+    <stop offset="0.25" stop-color="#222831"/>
+    <stop offset="0.6" stop-color="#111827"/>
+    <stop offset="1" stop-color="#080b10"/>
+  </linearGradient>
+
+  <linearGradient id="liquidGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#D9F99D"/>
+    <stop offset="0.22" stop-color="#A3E635"/>
+    <stop offset="0.62" stop-color="#84CC16"/>
+    <stop offset="1" stop-color="#4d7c0f"/>
+  </linearGradient>
+  <radialGradient id="liquidGlow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#F7FEE7" stop-opacity="0.85"/>
+    <stop offset="0.45" stop-color="#BEF264" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#84CC16" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bubbleGrad" cx="0.4" cy="0.35" r="0.75">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+    <stop offset="0.55" stop-color="#F3F4F6" stop-opacity="0.88"/>
+    <stop offset="0.85" stop-color="#D1D5DB" stop-opacity="0.62"/>
+    <stop offset="1" stop-color="#9CA3AF" stop-opacity="0.35"/>
+  </radialGradient>
+  <linearGradient id="glassShine" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+    <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.08"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0.35"/>
+  </linearGradient>
+
+  <filter id="blur4" x="-60%" y="-120%" width="220%" height="340%">
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
+  <filter id="blur10" x="-40%" y="-80%" width="180%" height="260%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <filter id="blur18" x="-40%" y="-80%" width="180%" height="260%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+  <filter id="glow" x="-40%" y="-120%" width="180%" height="340%">
+    <feGaussianBlur stdDeviation="5"/>
+  </filter>
+  <filter id="ledGlow" x="-250%" y="-250%" width="600%" height="600%">
+    <feGaussianBlur stdDeviation="2.2" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+  <clipPath id="clipBase">
+    <rect x="36" y="32" width="952" height="952" rx="224"/>
+  </clipPath>
+  <clipPath id="clipChassisFront">
+    <path d="M 162 258 H 862 Q 884 258 884 280 V 846 Q 884 892 838 892 H 186 Q 140 892 140 846 V 280 Q 140 258 162 258 Z"/>
+  </clipPath>
+  <clipPath id="clipYellow">
+    <rect x="120.0" y="236.0" width="784.0" height="212.0" rx="28.0"/>
+  </clipPath>
+  <clipPath id="clipVial">
+    <rect x="330.0" y="286.0" width="364.0" height="80.0" rx="40"/>
+  </clipPath>
+  <clipPath id="clipScreen">
+    <rect x="186" y="486" width="652" height="176" rx="22"/>
+  </clipPath>
+</defs>
+
+<!-- ============================== BASE SQUIRCLE ============================== -->
+<rect x="50" y="58" width="924" height="924" rx="224" fill="#000000" opacity="0.6" filter="url(#blur18)"/>
+<rect x="36" y="32" width="952" height="952" rx="224" fill="url(#bgGrad)"/>
+<g clip-path="url(#clipBase)">
+  <rect x="36" y="32" width="952" height="952" fill="url(#bgGlow)"/>
+  <rect x="36" y="32" width="952" height="952" fill="url(#baseHatch)"/>
+  <!-- vinheta inferior -->
+  <rect x="36" y="700" width="952" height="284" fill="#000000" opacity="0.22"/>
+</g>
+<rect x="37.5" y="33.5" width="949" height="949" rx="222.5" fill="none" stroke="url(#rimGrad)" stroke-width="3"/>
+<rect x="41" y="37" width="942" height="942" rx="219" fill="none" stroke="url(#topRim)" stroke-width="2"/>
+
+<!-- ============================== QUAD CORTEX ============================== -->
+<!-- sombra de contato na base -->
+<ellipse cx="512" cy="906" rx="330" ry="30" fill="#000000" opacity="0.65" filter="url(#blur10)"/>
+
+<!-- painel superior (traseira) com jacks e XLR -->
+<path d="M 252 150 L 772 150 Q 788 150 791 166 L 884 260 L 140 260 L 233 166 Q 236 150 252 150 Z" fill="url(#chassisTop)"/>
+<path d="M 252 150 L 772 150" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.4" stroke-linecap="round"/>
+<path d="M 244 158 L 158 254" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.22" stroke-linecap="round"/>
+<circle cx="318.0" cy="198" r="23" fill="#0a0c10" stroke="url(#silverRing)" stroke-width="6"/><circle cx="318.0" cy="198" r="15" fill="#05070a" stroke="#000000" stroke-width="2"/><circle cx="318.0" cy="198" r="6.5" fill="#000000" stroke="#5b6470" stroke-width="1.5"/><path d="M 300.1 191.5 A 19 19 0 0 1 314.7 179.3" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45" stroke-linecap="round"/><circle cx="382.0" cy="198" r="23" fill="#0a0c10" stroke="url(#silverRing)" stroke-width="6"/><circle cx="382.0" cy="198" r="15" fill="#05070a" stroke="#000000" stroke-width="2"/><circle cx="382.0" cy="198" r="6.5" fill="#000000" stroke="#5b6470" stroke-width="1.5"/><path d="M 364.1 191.5 A 19 19 0 0 1 378.7 179.3" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+<circle cx="708.0" cy="196.0" r="27" fill="#0a0c10" stroke="url(#silverRing)" stroke-width="6"/><circle cx="708.0" cy="196.0" r="19" fill="#05070a" stroke="#000000" stroke-width="2"/><circle cx="708.0" cy="187.5" r="3.6" fill="#D1D5DB" stroke="#4b5563" stroke-width="1"/><circle cx="715.4" cy="200.2" r="3.6" fill="#D1D5DB" stroke="#4b5563" stroke-width="1"/><circle cx="700.6" cy="200.2" r="3.6" fill="#D1D5DB" stroke="#4b5563" stroke-width="1"/><path d="M 686.4 188.1 A 23 23 0 0 1 704.0 173.3" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+<g><circle cx="262" cy="173.2" r="5.5" fill="#000000" opacity="0.35"/><circle cx="262" cy="172" r="5.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="259.0" y1="170.1" x2="265.0" y2="173.9" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 258.9 170.9 A 3.3 3.3 0 0 1 262.3 168.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+<g><circle cx="760" cy="173.2" r="5.5" fill="#000000" opacity="0.35"/><circle cx="760" cy="172" r="5.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="757.0" y1="170.1" x2="763.0" y2="173.9" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 756.9 170.9 A 3.3 3.3 0 0 1 760.3 168.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+
+<!-- corpo frontal -->
+<path d="M 162 258 H 862 Q 884 258 884 280 V 846 Q 884 892 838 892 H 186 Q 140 892 140 846 V 280 Q 140 258 162 258 Z" fill="url(#chassisFront)"/>
+<g clip-path="url(#clipChassisFront)">
+  <rect x="140" y="258" width="744" height="634" fill="url(#chassisSheen)"/>
+  <rect x="140" y="258" width="744" height="634" fill="url(#brushed)" opacity="0.7"/>
+  <!-- faixa de reflexo diagonal -->
+  <path d="M 140 430 L 420 258 L 560 258 L 140 560 Z" fill="#ffffff" opacity="0.035"/>
+  <!-- friso inferior -->
+  <rect x="140" y="862" width="744" height="30" fill="#000000" opacity="0.35"/>
+  <line x1="140" y1="862" x2="884" y2="862" stroke="#ffffff" stroke-width="1.5" opacity="0.12"/>
+</g>
+<!-- chanfros do corpo -->
+<path d="M 162 259.5 H 862" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.32" stroke-linecap="round"/>
+<path d="M 142 846 V 282" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.14" stroke-linecap="round"/>
+<path d="M 882 846 V 282" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.10" stroke-linecap="round"/>
+
+<!-- display de vidro -->
+<rect x="182" y="482" width="660" height="184" rx="26" fill="#000000" opacity="0.55" filter="url(#blur4)"/>
+<rect x="186" y="486" width="652" height="176" rx="22" fill="url(#screenGrad)" stroke="#4b5563" stroke-width="2"/>
+<rect x="189" y="489" width="646" height="170" rx="19" fill="none" stroke="#000000" stroke-width="3"/>
+<g clip-path="url(#clipScreen)">
+  <path d="M 186 560 L 430 486 L 520 486 L 186 630 Z" fill="#ffffff" opacity="0.05"/>
+  <path d="M 560 486 L 838 560 L 838 590 L 500 486 Z" fill="#ffffff" opacity="0.025"/>
+  <line x1="216" y1="598" x2="610" y2="598" stroke="#3a3f47" stroke-width="1.5" opacity="0.7"/>
+  <line x1="216" y1="598" x2="610" y2="598" stroke="#4b5563" stroke-width="1" stroke-dasharray="2 10" opacity="0.7"/>
+  <path d="M 222.0 598.0 L 228.0 590.3 L 233.9 583.7 L 239.9 579.9 L 245.9 579.4 L 251.8 581.3 L 257.8 584.0 L 263.8 586.2 L 269.8 587.1 L 275.7 587.9 L 281.7 590.1 L 287.7 595.6 L 293.6 604.9 L 299.6 616.3 L 305.6 627.0 L 311.5 633.5 L 317.5 633.5 L 323.5 627.0 L 329.4 616.2 L 335.4 604.5 L 341.4 595.0 L 347.3 589.3 L 353.3 586.5 L 359.3 584.6 L 365.2 581.5 L 371.2 576.4 L 377.2 570.6 L 383.2 566.8 L 389.1 567.7 L 395.1 574.5 L 401.1 586.2 L 407.0 600.0 L 413.0 612.2 L 419.0 619.9 L 424.9 622.2 L 430.9 620.2 L 436.9 616.1 L 442.8 612.3 L 448.8 609.9 L 454.8 608.6 L 460.8 607.2 L 466.7 604.3 L 472.7 599.3 L 478.7 592.8 L 484.6 586.5 L 490.6 582.1 L 496.6 580.7 L 502.5 582.5 L 508.5 586.6 L 514.5 591.5 L 520.4 595.9 L 526.4 599.0 L 532.4 600.6 L 538.3 601.4 L 544.3 602.3 L 550.3 603.9 L 556.2 606.3 L 562.2 608.9 L 568.2 610.7 L 574.2 610.5 L 580.1 607.7 L 586.1 602.5 L 592.1 596.0 L 598.0 589.7 L 604.0 585.1" fill="none" stroke="#A3E635" stroke-width="9" opacity="0.35" filter="url(#glow)"/>
+  <path d="M 222.0 598.0 L 228.0 590.3 L 233.9 583.7 L 239.9 579.9 L 245.9 579.4 L 251.8 581.3 L 257.8 584.0 L 263.8 586.2 L 269.8 587.1 L 275.7 587.9 L 281.7 590.1 L 287.7 595.6 L 293.6 604.9 L 299.6 616.3 L 305.6 627.0 L 311.5 633.5 L 317.5 633.5 L 323.5 627.0 L 329.4 616.2 L 335.4 604.5 L 341.4 595.0 L 347.3 589.3 L 353.3 586.5 L 359.3 584.6 L 365.2 581.5 L 371.2 576.4 L 377.2 570.6 L 383.2 566.8 L 389.1 567.7 L 395.1 574.5 L 401.1 586.2 L 407.0 600.0 L 413.0 612.2 L 419.0 619.9 L 424.9 622.2 L 430.9 620.2 L 436.9 616.1 L 442.8 612.3 L 448.8 609.9 L 454.8 608.6 L 460.8 607.2 L 466.7 604.3 L 472.7 599.3 L 478.7 592.8 L 484.6 586.5 L 490.6 582.1 L 496.6 580.7 L 502.5 582.5 L 508.5 586.6 L 514.5 591.5 L 520.4 595.9 L 526.4 599.0 L 532.4 600.6 L 538.3 601.4 L 544.3 602.3 L 550.3 603.9 L 556.2 606.3 L 562.2 608.9 L 568.2 610.7 L 574.2 610.5 L 580.1 607.7 L 586.1 602.5 L 592.1 596.0 L 598.0 589.7 L 604.0 585.1" fill="none" stroke="#BEF264" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="640.0" y="614.0" width="10.0" height="30" rx="2" fill="#8b93a0" opacity="0.95"/><rect x="640.0" y="601.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="640.0" y="588.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="655.0" y="600.0" width="10.0" height="44" rx="2" fill="#8b93a0" opacity="0.95"/><rect x="655.0" y="587.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="655.0" y="574.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="670.0" y="586.0" width="10.0" height="58" rx="2" fill="#8b93a0" opacity="0.95"/><rect x="670.0" y="573.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="670.0" y="560.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="685.0" y="572.0" width="10.0" height="72" rx="2" fill="#8b93a0" opacity="0.95"/><rect x="685.0" y="559.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="700.0" y="580.0" width="10.0" height="64" rx="2" fill="#8b93a0" opacity="0.95"/><rect x="700.0" y="567.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="700.0" y="554.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="715.0" y="564.0" width="10.0" height="80" rx="2" fill="#D1D5DB" opacity="0.95"/><rect x="715.0" y="551.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="730.0" y="552.0" width="10.0" height="92" rx="2" fill="#D1D5DB" opacity="0.95"/><rect x="745.0" y="568.0" width="10.0" height="76" rx="2" fill="#D1D5DB" opacity="0.95"/><rect x="745.0" y="555.0" width="10.0" height="7" rx="1.5" fill="#2a2f38"/><rect x="760.0" y="556.0" width="10.0" height="88" rx="2" fill="#A3E635" opacity="0.95"/><rect x="775.0" y="546.0" width="10.0" height="98" rx="2" fill="#A3E635" opacity="0.95"/><rect x="790.0" y="558.0" width="10.0" height="86" rx="2" fill="#A3E635" opacity="0.95"/><rect x="805.0" y="540.0" width="10.0" height="104" rx="2" fill="#FACC15" opacity="0.95"/>
+  <line x1="216" y1="540" x2="808" y2="540" stroke="#3a3f47" stroke-width="1.5" opacity="0.8"/>
+  <text x="216" y="527" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4" fill="#E5E7EB">NKQC LEVEL</text>
+  <text x="808" y="526" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="21" font-weight="700" fill="#A3E635">0.0 dB</text>
+  <text x="216" y="651" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#9CA3AF" letter-spacing="1">SCENE A  ·  -0.6 dBFS</text>
+</g>
+<rect x="187.5" y="487.5" width="649" height="173" rx="21" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.14"/>
+
+<!-- footswitches / encoders -->
+<ellipse cx="262.0" cy="854.0" rx="60" ry="10" fill="#000000" opacity="0.55" filter="url(#blur4)"/>
+<circle cx="262.0" cy="792.0" r="66" fill="#0a0c10" stroke="#333944" stroke-width="2"/>
+<circle cx="262.0" cy="792.0" r="63" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>
+<circle cx="262.0" cy="734.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="262.0" cy="734.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="303.0" cy="751.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="303.0" cy="751.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="320.0" cy="792.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="320.0" cy="792.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="303.0" cy="833.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="262.0" cy="850.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="221.0" cy="833.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="204.0" cy="792.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="221.0" cy="751.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="262.0" cy="792.0" r="49" fill="#1b1e24" stroke="url(#silverRing)" stroke-width="10"/>
+<circle cx="262.0" cy="792.0" r="49" fill="none" stroke="#1b1d22" stroke-width="11" stroke-dasharray="4.6 4.1" opacity="0.55"/>
+<circle cx="262.0" cy="792.0" r="54" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.18"/>
+<circle cx="262.0" cy="792.0" r="42" fill="#0e1014" stroke="#5b6470" stroke-width="2" opacity="0.9"/>
+<circle cx="262.0" cy="792.0" r="38" fill="url(#knobCap)"/>
+<circle cx="262.0" cy="792.0" r="37" fill="none" stroke="#000000" stroke-width="2" opacity="0.55"/>
+<path d="M 233.0 784.2 A 30 30 0 0 1 259.4 762.1" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+<line x1="262.0" y1="761.0" x2="262.0" y2="777.0" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+<circle cx="262.0" cy="792.0" r="5" fill="#3A3F47" stroke="#111827" stroke-width="2"/>
+<ellipse cx="428.0" cy="854.0" rx="60" ry="10" fill="#000000" opacity="0.55" filter="url(#blur4)"/>
+<circle cx="428.0" cy="792.0" r="66" fill="#0a0c10" stroke="#333944" stroke-width="2"/>
+<circle cx="428.0" cy="792.0" r="63" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>
+<circle cx="428.0" cy="734.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="428.0" cy="734.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="469.0" cy="751.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="469.0" cy="751.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="486.0" cy="792.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="486.0" cy="792.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="469.0" cy="833.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="469.0" cy="833.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="428.0" cy="850.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="428.0" cy="850.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="387.0" cy="833.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="370.0" cy="792.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="387.0" cy="751.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="428.0" cy="792.0" r="49" fill="#1b1e24" stroke="url(#silverRing)" stroke-width="10"/>
+<circle cx="428.0" cy="792.0" r="49" fill="none" stroke="#1b1d22" stroke-width="11" stroke-dasharray="4.6 4.1" opacity="0.55"/>
+<circle cx="428.0" cy="792.0" r="54" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.18"/>
+<circle cx="428.0" cy="792.0" r="42" fill="#0e1014" stroke="#5b6470" stroke-width="2" opacity="0.9"/>
+<circle cx="428.0" cy="792.0" r="38" fill="url(#knobCap)"/>
+<circle cx="428.0" cy="792.0" r="37" fill="none" stroke="#000000" stroke-width="2" opacity="0.55"/>
+<path d="M 399.0 784.2 A 30 30 0 0 1 425.4 762.1" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+<line x1="428.0" y1="761.0" x2="428.0" y2="777.0" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+<circle cx="428.0" cy="792.0" r="5" fill="#3A3F47" stroke="#111827" stroke-width="2"/>
+<ellipse cx="596.0" cy="854.0" rx="60" ry="10" fill="#000000" opacity="0.55" filter="url(#blur4)"/>
+<circle cx="596.0" cy="792.0" r="66" fill="#0a0c10" stroke="#333944" stroke-width="2"/>
+<circle cx="596.0" cy="792.0" r="63" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>
+<circle cx="596.0" cy="734.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="596.0" cy="734.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="637.0" cy="751.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="637.0" cy="751.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="654.0" cy="792.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="654.0" cy="792.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="637.0" cy="833.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="637.0" cy="833.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="596.0" cy="850.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="555.0" cy="833.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="538.0" cy="792.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="555.0" cy="751.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="596.0" cy="792.0" r="49" fill="#1b1e24" stroke="url(#silverRing)" stroke-width="10"/>
+<circle cx="596.0" cy="792.0" r="49" fill="none" stroke="#1b1d22" stroke-width="11" stroke-dasharray="4.6 4.1" opacity="0.55"/>
+<circle cx="596.0" cy="792.0" r="54" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.18"/>
+<circle cx="596.0" cy="792.0" r="42" fill="#0e1014" stroke="#5b6470" stroke-width="2" opacity="0.9"/>
+<circle cx="596.0" cy="792.0" r="38" fill="url(#knobCap)"/>
+<circle cx="596.0" cy="792.0" r="37" fill="none" stroke="#000000" stroke-width="2" opacity="0.55"/>
+<path d="M 567.0 784.2 A 30 30 0 0 1 593.4 762.1" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+<line x1="596.0" y1="761.0" x2="596.0" y2="777.0" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+<circle cx="596.0" cy="792.0" r="5" fill="#3A3F47" stroke="#111827" stroke-width="2"/>
+<ellipse cx="762.0" cy="854.0" rx="60" ry="10" fill="#000000" opacity="0.55" filter="url(#blur4)"/>
+<circle cx="762.0" cy="792.0" r="66" fill="#0a0c10" stroke="#333944" stroke-width="2"/>
+<circle cx="762.0" cy="792.0" r="63" fill="none" stroke="#000000" stroke-width="3" opacity="0.7"/>
+<circle cx="762.0" cy="734.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="762.0" cy="734.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="803.0" cy="751.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="803.0" cy="751.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="820.0" cy="792.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="820.0" cy="792.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="803.0" cy="833.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="803.0" cy="833.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="762.0" cy="850.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="762.0" cy="850.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="721.0" cy="833.0" r="3.4" fill="#F5F5F5" filter="url(#ledGlow)"/>
+<circle cx="721.0" cy="833.0" r="2.4" fill="#FFFFFF"/>
+<circle cx="704.0" cy="792.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="721.0" cy="751.0" r="3" fill="#3a404b" stroke="#20242b" stroke-width="1"/>
+<circle cx="762.0" cy="792.0" r="49" fill="#1b1e24" stroke="url(#silverRing)" stroke-width="10"/>
+<circle cx="762.0" cy="792.0" r="49" fill="none" stroke="#1b1d22" stroke-width="11" stroke-dasharray="4.6 4.1" opacity="0.55"/>
+<circle cx="762.0" cy="792.0" r="54" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.18"/>
+<circle cx="762.0" cy="792.0" r="42" fill="#0e1014" stroke="#5b6470" stroke-width="2" opacity="0.9"/>
+<circle cx="762.0" cy="792.0" r="38" fill="url(#knobCap)"/>
+<circle cx="762.0" cy="792.0" r="37" fill="none" stroke="#000000" stroke-width="2" opacity="0.55"/>
+<path d="M 733.0 784.2 A 30 30 0 0 1 759.4 762.1" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+<line x1="762.0" y1="761.0" x2="762.0" y2="777.0" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+<circle cx="762.0" cy="792.0" r="5" fill="#3A3F47" stroke="#111827" stroke-width="2"/>
+
+<!-- ============================== NÍVEL DE PEDREIRO ============================== -->
+<!-- sombra projetada do nível sobre o corpo e a base -->
+<rect x="62" y="252" width="900" height="220" rx="40" fill="#000000" opacity="0.6" filter="url(#blur10)"/>
+<rect x="80" y="430" width="864" height="34" rx="17" fill="#000000" opacity="0.45" filter="url(#blur10)"/>
+
+<!-- corpo amarelo -->
+<rect x="120.0" y="236.0" width="784.0" height="212.0" rx="28.0" fill="url(#yellowBody)"/>
+<g clip-path="url(#clipYellow)">
+  <rect x="120.0" y="236.0" width="784.0" height="212.0" fill="url(#brushedYellow)"/>
+  <rect x="120.0" y="236.0" width="784.0" height="212.0" fill="url(#yellowSide)"/>
+  <!-- chanfro superior -->
+  <rect x="120.0" y="236.0" width="784.0" height="12" fill="#FEF9C3" opacity="0.65"/>
+  <line x1="120.0" y1="248.5" x2="904.0" y2="248.5" stroke="#ffffff" stroke-width="1.5" opacity="0.35"/>
+  <!-- parte inferior mais escura -->
+  <rect x="120.0" y="430.0" width="784.0" height="18" fill="#7c4a03" opacity="0.45"/>
+  <!-- friso interno -->
+  <rect x="134" y="252" width="756" height="180" rx="18" fill="none" stroke="#a16207" stroke-width="2.5" opacity="0.65"/>
+  <rect x="135" y="253" width="754" height="178" rx="17" fill="none" stroke="#FEF08A" stroke-width="1.5" opacity="0.35"/>
+  <!-- reflexo de estúdio no canto superior esquerdo -->
+  <ellipse cx="300" cy="250" rx="260" ry="46" fill="#ffffff" opacity="0.18" filter="url(#blur10)"/>
+</g>
+
+<!-- ampola vertical secundária (extremidade esquerda) -->
+<rect x="154" y="258" width="54" height="102" rx="25" fill="#1F2937" stroke="#0b0f17" stroke-width="2.5"/>
+<rect x="158" y="262" width="46" height="94" rx="21" fill="none" stroke="#4b5563" stroke-width="1.5" opacity="0.6"/>
+<rect x="170" y="266" width="22" height="86" rx="11" fill="url(#liquidGrad)"/>
+<ellipse cx="181" cy="300" rx="10" ry="16" fill="url(#liquidGlow)" opacity="0.75"/>
+<line x1="171" y1="300" x2="191" y2="300" stroke="#111827" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+<line x1="171" y1="320" x2="191" y2="320" stroke="#111827" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+<circle cx="181" cy="310" r="9.5" fill="url(#bubbleGrad)" stroke="#65A30D" stroke-width="1.2" stroke-opacity="0.6"/>
+<ellipse cx="178" cy="306.5" rx="3.2" ry="2.2" fill="#ffffff" opacity="0.95"/>
+<rect x="172.5" y="268" width="4" height="82" rx="2" fill="#ffffff" opacity="0.45"/>
+
+<!-- brilho do líquido sobre o corpo amarelo -->
+<ellipse cx="512" cy="326" rx="250" ry="86" fill="#BEF264" opacity="0.16" filter="url(#blur18)"/>
+
+<!-- ampola principal (vial) -->
+<rect x="302" y="272" width="420" height="108" rx="54" fill="#1F2937" stroke="#0b0f17" stroke-width="3"/>
+<rect x="307" y="277" width="410" height="98" rx="49" fill="none" stroke="#4b5563" stroke-width="2" opacity="0.55"/>
+<rect x="330.0" y="286.0" width="364.0" height="80.0" rx="40" fill="#2f3a12"/>
+<g clip-path="url(#clipVial)">
+  <rect x="330.0" y="286.0" width="364.0" height="80.0" fill="url(#liquidGrad)"/>
+  <!-- profundidade nas extremidades -->
+  <rect x="330.0" y="286.0" width="46" height="80.0" fill="#365314" opacity="0.55"/>
+  <rect x="648.0" y="286.0" width="46" height="80.0" fill="#365314" opacity="0.55"/>
+  <!-- brilho do líquido ao redor da bolha -->
+  <ellipse cx="512.0" cy="326.0" rx="150" ry="44" fill="url(#liquidGlow)"/>
+  <!-- marcas de medição -->
+  <rect x="450.0" y="294.0" width="6" height="64.0" rx="3" fill="#111827" opacity="0.92"/>
+  <rect x="568.0" y="294.0" width="6" height="64.0" rx="3" fill="#111827" opacity="0.92"/>
+  <!-- bolha de ar centralizada -->
+  <ellipse cx="512.0" cy="326.0" rx="31" ry="30" fill="#F7FEE7" opacity="0.45" filter="url(#glow)"/>
+  <ellipse cx="512.0" cy="326.0" rx="26" ry="25" fill="url(#bubbleGrad)" stroke="#4d7c0f" stroke-width="1.6" stroke-opacity="0.55"/>
+  <ellipse cx="504.0" cy="317.0" rx="9" ry="5.5" fill="#ffffff" opacity="0.98" transform="rotate(-25 504.0 317.0)"/>
+  <path d="M 528.4 337.5 A 20 20 0 0 1 499.1 341.3" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.55" stroke-linecap="round"/>
+  <!-- reflexos do vidro -->
+  <rect x="340.0" y="291.0" width="344.0" height="11" rx="5.5" fill="#ffffff" opacity="0.62"/>
+  <rect x="356.0" y="294.0" width="140" height="4" rx="2" fill="#ffffff" opacity="0.9"/>
+  <rect x="342.0" y="354.0" width="340.0" height="6" rx="3" fill="#ffffff" opacity="0.3"/>
+  <path d="M 390.0 286.0 L 422.0 286.0 L 376.0 366.0 L 344.0 366.0 Z" fill="#ffffff" opacity="0.13"/>
+</g>
+<rect x="331.5" y="287.5" width="361.0" height="77.0" rx="38.5" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.4"/>
+<rect x="335.0" y="291.0" width="354.0" height="70.0" rx="35" fill="none" stroke="#0b0f17" stroke-width="1.5" opacity="0.35"/>
+
+<!-- escala em dB gravada -->
+<line x1="256.0" y1="388" x2="256.0" y2="398" stroke="#3b2f0b" stroke-width="3" stroke-linecap="round" opacity="0.8"/><text x="256.0" y="421.2" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#FEF08A" opacity="0.55">-12 dB</text><text x="256.0" y="419" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#3b2f0b" opacity="0.92">-12 dB</text><line x1="360.0" y1="388" x2="360.0" y2="398" stroke="#3b2f0b" stroke-width="3" stroke-linecap="round" opacity="0.8"/><text x="360.0" y="421.2" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#FEF08A" opacity="0.55">-6 dB</text><text x="360.0" y="419" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#3b2f0b" opacity="0.92">-6 dB</text><line x1="512.0" y1="384" x2="512.0" y2="398" stroke="#3b2f0b" stroke-width="4" stroke-linecap="round" opacity="0.8"/><path d="M 503.0 372 L 521.0 372 L 512.0 386 Z" fill="#3b2f0b" opacity="0.85"/><text x="512.0" y="421.2" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#FEF08A" opacity="0.55">0 dB</text><text x="512.0" y="419" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#3b2f0b" opacity="0.92">0 dB</text><line x1="664.0" y1="388" x2="664.0" y2="398" stroke="#3b2f0b" stroke-width="3" stroke-linecap="round" opacity="0.8"/><text x="664.0" y="421.2" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#FEF08A" opacity="0.55">+6 dB</text><text x="664.0" y="419" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#3b2f0b" opacity="0.92">+6 dB</text><line x1="768.0" y1="388" x2="768.0" y2="398" stroke="#3b2f0b" stroke-width="3" stroke-linecap="round" opacity="0.8"/><text x="768.0" y="421.2" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#FEF08A" opacity="0.55">+12 dB</text><text x="768.0" y="419" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#3b2f0b" opacity="0.92">+12 dB</text>
+
+<!-- parafusos industriais -->
+<g><circle cx="238.0" cy="262.2" r="7.5" fill="#000000" opacity="0.35"/><circle cx="238.0" cy="261.0" r="7.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="233.9" y1="258.4" x2="242.1" y2="263.6" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 233.0 259.2 A 5.3 5.3 0 0 1 238.5 255.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+<g><circle cx="786.0" cy="262.2" r="7.5" fill="#000000" opacity="0.35"/><circle cx="786.0" cy="261.0" r="7.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="781.9" y1="258.4" x2="790.1" y2="263.6" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 781.0 259.2 A 5.3 5.3 0 0 1 786.5 255.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+<g><circle cx="158.0" cy="422.2" r="7.5" fill="#000000" opacity="0.35"/><circle cx="158.0" cy="421.0" r="7.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="153.9" y1="418.4" x2="162.1" y2="423.6" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 153.0 419.2 A 5.3 5.3 0 0 1 158.5 415.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+<g><circle cx="866.0" cy="422.2" r="7.5" fill="#000000" opacity="0.35"/><circle cx="866.0" cy="421.0" r="7.5" fill="url(#steel)" stroke="#4b5563" stroke-width="1"/><line x1="861.9" y1="418.4" x2="870.1" y2="423.6" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/><path d="M 861.0 419.2 A 5.3 5.3 0 0 1 866.5 415.7" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/></g>
+
+<!-- cantoneiras de borracha -->
+<g>
+  <rect x="56" y="226" width="94" height="244" rx="32" fill="url(#rubberGrad)" stroke="#05070a" stroke-width="2.5"/>
+  <rect x="60" y="230" width="86" height="236" rx="29" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.12"/>
+  <path d="M 74 248 Q 78 236 92 234" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.22" stroke-linecap="round"/>
+  <line x1="66" y1="290" x2="140" y2="290" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="66" y1="316" x2="140" y2="316" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="66" y1="342" x2="140" y2="342" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="66" y1="368" x2="140" y2="368" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="68" y1="286" x2="140" y2="286" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="68" y1="312" x2="140" y2="312" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="68" y1="338" x2="140" y2="338" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="68" y1="364" x2="140" y2="364" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+</g>
+<g>
+  <rect x="874" y="226" width="94" height="244" rx="32" fill="url(#rubberGrad)" stroke="#05070a" stroke-width="2.5"/>
+  <rect x="878" y="230" width="86" height="236" rx="29" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.12"/>
+  <path d="M 950 248 Q 946 236 932 234" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.22" stroke-linecap="round"/>
+  <line x1="884" y1="290" x2="958" y2="290" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="884" y1="316" x2="958" y2="316" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="884" y1="342" x2="958" y2="342" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="884" y1="368" x2="958" y2="368" stroke="#000000" stroke-width="4" opacity="0.45"/>
+  <line x1="884" y1="286" x2="956" y2="286" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="884" y1="312" x2="956" y2="312" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="884" y1="338" x2="956" y2="338" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+  <line x1="884" y1="364" x2="956" y2="364" stroke="#ffffff" stroke-width="1.2" opacity="0.1"/>
+</g>
+
+<!-- luz de estúdio superior esquerda (realce global suave) -->
+<ellipse cx="250" cy="120" rx="420" ry="200" fill="#ffffff" opacity="0.06" clip-path="url(#clipBase)"/>
+</svg>

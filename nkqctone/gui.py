@@ -191,6 +191,7 @@ class App(tk.Tk):
         self.title(f"NKQC Level {__version__}")
         self.geometry("1280x760")
         self.minsize(1280, 760)
+        self._apply_icon()
         self.dark = windows_dark_mode()
         self.palette = PALETTE
         self.configure(bg=PALETTE["canvas"])
@@ -240,6 +241,23 @@ class App(tk.Tk):
         self.after(1500, self._check_updates)
 
     # ---------------------------------------------------------------- helpers
+    def _apply_icon(self) -> None:
+        """Aplica o ícone oficial (assets/icon.ico no Windows, icon.png nos demais)."""
+        assets = ROOT / "assets"
+        ico = assets / "icon.ico"
+        png = assets / "icon.png"
+        if sys.platform == "win32" and ico.exists():
+            try:
+                self.iconbitmap(default=str(ico))
+            except tk.TclError:
+                pass
+        if png.exists():
+            try:
+                self._icon_image = tk.PhotoImage(file=str(png))
+                self.iconphoto(True, self._icon_image)
+            except tk.TclError:
+                pass
+
     def _button(
         self,
         parent,

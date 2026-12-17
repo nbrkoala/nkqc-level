@@ -72,6 +72,18 @@ class GuiSmokeTests(unittest.TestCase):
                     f"{name}={value} não é um tom de cinza",
                 )
 
+    def test_official_icon_assets_exist(self):
+        from pathlib import Path
+
+        assets = Path(__file__).resolve().parent.parent / "assets"
+        for name in ("icon.svg", "icon.png", "icon.ico", "icon.icns"):
+            self.assertTrue((assets / name).is_file(), f"falta assets/{name}")
+        png = (assets / "icon.png").read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        width = int.from_bytes(png[16:20], "big")
+        height = int.from_bytes(png[20:24], "big")
+        self.assertEqual((width, height), (1024, 1024))
+
     def test_timer_format(self):
         from nkqctone import gui
 
