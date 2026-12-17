@@ -23,14 +23,20 @@ python -m nkqctone gui
 
 Também dá para abrir sem console com duplo clique em `NKQCLevel.pyw` (ou `NKQCLevel.bat`).
 
-A aba **Nivelamento** tem:
+A janela tem menu superior, barra lateral de navegação, cartões de conexão, layout 4×8
+e medição, e seletor de idioma no topo (English, Português, Español). O visual é
+monocromático em tons de cinza.
 
-- **Quad Cortex** — conecta por USB-HID (automático), mostra preset, cena atual e o
-  **layout 4×8 do preset**, onde você escolhe onde entra o bloco Gain;
-- **Cenas a medir** (A–H), segundos por cena (padrão 4), espera após trocar de cena, porta/canal MIDI;
-- **Saída do teste** — quais pares USB capturar (1+2, 3+4, 5+6, 7+8) e o botão *Testar saídas*
-  (grava 2 s de cada par e mostra qual tem som);
-- **Iniciar medição** — roda tudo e, no fim, abre a janela com o ajuste por cena para aplicar no QC.
+A área **Nivelamento** tem:
+
+- **Conexão Quad Cortex** — conecta por USB-HID (automático), mostra preset, cena atual e firmware;
+- **Layout do preset 4×8** — clique num espaço vazio para escolher onde entra o bloco Gain;
+- **Medição & Nivelamento** — telemetria de Input/Output (RMS e pico), cenas A–H, segundos por
+  cena, espera após trocar de cena, porta/canal MIDI, saídas USB (1+2, 3+4, 5+6, 7+8),
+  botão *Testar saídas*, tabela de resultados com barra de nível e ajuste por cena;
+- **Iniciar medição** — abre um popup com a cena atual, o timer regressivo, a barra de progresso
+  e os níveis ao vivo; ao terminar, fecha o popup e atualiza a tabela;
+- **Aplicar ajustes do último nivelamento** — aplica no bloco Gain do preset, por cena.
 
 Depois de aplicar, salve o preset no próprio Quad Cortex.
 

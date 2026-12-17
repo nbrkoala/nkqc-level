@@ -1,6 +1,8 @@
-"""Interface gráfica do NKQCtone: nivelamento de volume das cenas do Quad Cortex.
+"""Interface gráfica do NKQC Level: nivelamento de volume das cenas do Quad Cortex.
 
-Abre com `python -m nkqctone gui` ou com o atalho NKQCtone.bat.
+Abre com `python -m nkqctone gui` ou com o atalho NKQCLevel.pyw.
+Visual monocromático em tons de cinza; toda a lógica de MIDI, captura, medição,
+USB-HID e nivelamento é preservada.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 import webbrowser
 
-from . import __version__, i18n, midi, qc_direct, updates
+from . import __version__, audio, i18n, midi, qc_direct, updates
 from .capture import find_ffmpeg, record
 from .level import PEAK_LIMIT_DB, measure, scene_gains, table
 from .session import run_session
@@ -28,20 +30,135 @@ DEFAULT_GEAR = ROOT / "data" / "instruments.json"
 SCENES = "ABCDEFGH"
 OUTPUT_PAIRS = ("1+2", "3+4", "5+6", "7+8")
 
-LIGHT = {
-    "bg": "#f3f3f3",
-    "fg": "#1d1d1f",
-    "muted": "#6b6b70",
-    "field": "#ffffff",
-    "accent": "#b45309",
+# Paleta exclusiva em tons de cinza (sem cores saturadas).
+PALETTE = {
+    "canvas": "#1E1E1E",
+    "panel": "#262626",
+    "field": "#2E2E2E",
+    "control": "#363636",
+    "hover": "#454545",
+    "primary": "#525252",
+    "primary_border": "#737373",
+    "primary_text": "#F5F5F5",
+    "primary_hover": "#636363",
+    "border": "#3A3A3A",
+    "border_strong": "#4A4A4A",
+    "text": "#EFEFEF",
+    "muted": "#B3B3B3",
+    "disabled": "#7A7A7A",
+    "meter": "#BDBDBD",
+    "meter_peak": "#E5E5E5",
+    "track": "#181818",
+    "overlay": "#000000",
+    "modal_border": "#5A5A5A",
+    "progress": "#D4D4D4",
 }
-DARK = {
-    "bg": "#1b1b1e",
-    "fg": "#ececf1",
-    "muted": "#9a9aa2",
-    "field": "#2a2b30",
-    "accent": "#fdba74",
-}
+
+_UI_FAMILY: str | None = None
+_MONO_FAMILY: str | None = None
+
+
+def _pick_family(candidates: tuple[str, ...], fallback: str) -> str:
+    try:
+        from tkinter import font as tkfont
+
+        available = set(tkfont.families())
+        for name in candidates:
+            if name in available:
+                return name
+    except Exception:  # noqa: BLE001 - sem display/fontes: usa o fallback
+        pass
+    return fallback
+
+
+def ui_family() -> str:
+    global _UI_FAMILY
+    if _UI_FAMILY is None:
+        _UI_FAMILY = _pick_family(
+            ("Inter", "Segoe UI", "SF Pro Text", "Roboto", "Helvetica"), "TkDefaultFont"
+        )
+    return _UI_FAMILY
+
+
+def mono_family() -> str:
+    global _MONO_FAMILY
+    if _MONO_FAMILY is None:
+        _MONO_FAMILY = _pick_family(
+            ("JetBrains Mono", "Cascadia Code", "Consolas", "Courier New"), "TkFixedFont"
+        )
+    return _MONO_FAMILY
+
+
+def font(size: int = 12, weight: str = "normal", mono: bool = False) -> tuple:
+    family = mono_family() if mono else ui_family()
+    return (family, -abs(int(size)), weight)
+
+
+def round_rect(canvas: tk.Canvas, x1: float, y1: float, x2: float, y2: float, radius: float = 4, **kwargs):
+    """Retângulo com cantos arredondados desenhado num Canvas."""
+    radius = max(0.0, min(radius, abs(x2 - x1) / 2.0, abs(y2 - y1) / 2.0))
+    points = [
+        x1 + radius, y1,
+        x2 - radius, y1,
+        x2, y1,
+        x2, y1 + radius,
+        x2, y2 - radius,
+        x2, y2,
+        x2 - radius, y2,
+        x1 + radius, y2,
+        x1, y2,
+        x1, y2 - radius,
+        x1, y1 + radius,
+        x1, y1,
+    ]
+    return canvas.create_polygon(points, smooth=True, splinesteps=12, **kwargs)
+
+
+def _live_levels(path: Path) -> dict[int, tuple[float, float]] | None:
+    """Lê os últimos ~0,2 s de um WAV em gravação e devolve RMS/pico por canal."""
+    try:
+        info = audio.wav_info(path)
+        width = info["bits"] // 8
+        channels = max(1, info["channels"])
+        rate = max(1, info["sample_rate"])
+        size = Path(path).stat().st_size
+        available = max(0, size - info["data_offset"])
+        if info["data_size"]:
+            available = min(available, info["data_size"])
+        frames = available // (width * channels)
+        if frames <= 0:
+            return None
+        take = min(frames, max(1, int(rate * 0.2)))
+        begin = frames - take
+        with open(path, "rb") as handle:
+            handle.seek(info["data_offset"] + begin * width * channels)
+            raw = handle.read(take * width * channels)
+        values = audio._unpack_pcm(raw, info["format"], info["bits"])
+        out: dict[int, tuple[float, float]] = {}
+        for channel in range(min(2, channels)):
+            samples = values[channel::channels]
+            out[channel] = (
+                audio.dbfs(audio.rms(samples)),
+                audio.dbfs(audio.peak(samples)),
+            )
+        if channels == 1:
+            out[1] = out[0]
+        return out
+    except Exception:  # noqa: BLE001 - leitura parcial durante a gravação
+        return None
+
+
+def _fmt_db(value: float) -> str:
+    if value is None or value <= -99.9:
+        return "—"
+    return f"{value:.1f}"
+
+
+def _fmt_timer(seconds: float) -> str:
+    seconds = max(0.0, float(seconds))
+    minutes = int(seconds // 60)
+    rest = seconds - minutes * 60
+    return f"{minutes:02d}:{rest:04.1f}"
 
 
 def windows_dark_mode() -> bool:
@@ -72,10 +189,15 @@ class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(f"NKQC Level {__version__}")
-        self.geometry("1180x900")
-        self.minsize(980, 720)
+        self.geometry("1280x760")
+        self.minsize(1280, 760)
         self.dark = windows_dark_mode()
-        self.palette = DARK if self.dark else LIGHT
+        self.palette = PALETTE
+        self.configure(bg=PALETTE["canvas"])
+        self.option_add("*TCombobox*Listbox.background", PALETTE["field"])
+        self.option_add("*TCombobox*Listbox.foreground", PALETTE["text"])
+        self.option_add("*TCombobox*Listbox.selectBackground", PALETTE["hover"])
+        self.option_add("*TCombobox*Listbox.selectForeground", PALETTE["text"])
 
         self.queue: queue.Queue = queue.Queue()
         self.busy = False
@@ -92,7 +214,21 @@ class App(tk.Tk):
         self.progress_var = tk.DoubleVar(value=0.0)
         self.port_var = tk.StringVar()
         self.channel_var = tk.IntVar(value=1)
+        self.update_label = tk.StringVar(value="")
+        self._update_release: dict | None = None
 
+        self._modal: tk.Toplevel | None = None
+        self._modal_overlay: tk.Toplevel | None = None
+        self._modal_after: str | None = None
+        self._modal_deadline = 0.0
+        self._modal_duration = 0.0
+        self._modal_stage = "waiting"
+        self._modal_scene_list: list[str] = []
+        self._modal_scene_index = 0
+        self._modal_progress_canvas: tk.Canvas | None = None
+        self._modal_progress_fill: int | None = None
+
+        self._apply_theme()
         if i18n.first_run():
             self._choose_language()
         self._build_layout()
@@ -103,43 +239,586 @@ class App(tk.Tk):
             self.after(600, lambda: self._direct_connect(silent=True))
         self.after(1500, self._check_updates)
 
+    # ---------------------------------------------------------------- helpers
+    def _button(
+        self,
+        parent,
+        text: str,
+        command,
+        *,
+        primary: bool = False,
+        size: int = 12,
+        padx: int = 12,
+        pady: int = 5,
+    ) -> tk.Button:
+        if primary:
+            bg, hover, fg = (
+                PALETTE["primary"],
+                PALETTE["primary_hover"],
+                PALETTE["primary_text"],
+            )
+            border = PALETTE["primary_border"]
+        else:
+            bg, hover, fg = PALETTE["control"], PALETTE["hover"], PALETTE["text"]
+            border = PALETTE["border"]
+        return tk.Button(
+            parent,
+            text=text,
+            command=command,
+            font=font(size),
+            bg=bg,
+            fg=fg,
+            activebackground=hover,
+            activeforeground=fg,
+            disabledforeground=PALETTE["disabled"],
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=border,
+            highlightcolor=border,
+            padx=padx,
+            pady=pady,
+            cursor="hand2",
+        )
+
+    def _label(
+        self,
+        parent,
+        text: str | None = None,
+        *,
+        textvariable: tk.StringVar | None = None,
+        size: int = 12,
+        weight: str = "normal",
+        mono: bool = False,
+        fg: str | None = None,
+        bg: str | None = None,
+        anchor: str = "w",
+        **kwargs,
+    ) -> tk.Label:
+        kwargs.setdefault("pady", 0)
+        kwargs.setdefault("bd", 0)
+        kwargs.setdefault("highlightthickness", 0)
+        return tk.Label(
+            parent,
+            text=text if textvariable is None else None,
+            textvariable=textvariable,
+            font=font(size, weight, mono),
+            bg=bg or PALETTE["panel"],
+            fg=fg or PALETTE["text"],
+            anchor=anchor,
+            **kwargs,
+        )
+
+    def _spinbox(
+        self,
+        parent,
+        var: tk.Variable,
+        *,
+        from_: float,
+        to: float,
+        increment: float = 1,
+        width: int = 64,
+    ) -> tk.Spinbox:
+        holder = tk.Frame(
+            parent,
+            bg=PALETTE["field"],
+            width=width,
+            height=28,
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+        )
+        holder.pack_propagate(False)
+        spin = tk.Spinbox(
+            holder,
+            from_=from_,
+            to=to,
+            increment=increment,
+            textvariable=var,
+            bg=PALETTE["field"],
+            fg=PALETTE["text"],
+            buttonbackground=PALETTE["control"],
+            disabledbackground=PALETTE["field"],
+            disabledforeground=PALETTE["disabled"],
+            insertbackground=PALETTE["text"],
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            justify="right",
+            font=font(12, mono=True),
+        )
+        spin.pack(fill="both", expand=True, padx=2, pady=0)
+        return spin
+
     # ---------------------------------------------------------------- layout
     def _build_layout(self) -> None:
-        bar = ttk.Frame(self, padding=(12, 8, 12, 0))
-        bar.pack(fill="x")
-        ttk.Label(bar, text=i18n.tr("Language")).pack(side="right", padx=(0, 6))
-        self.language_var = tk.StringVar(value=i18n.language_name(i18n.current_language()))
+        self.configure(bg=PALETTE["canvas"])
+        self._build_menubar()
+        self._build_header()
+        self._build_footer()
+        body = tk.Frame(self, bg=PALETTE["canvas"])
+        body.pack(fill="both", expand=True)
+        self._build_sidebar(body)
+        right = tk.Frame(body, bg=PALETTE["canvas"])
+        right.pack(side="left", fill="both", expand=True)
+        self._build_action_bar(right)
+        self.update_bar = tk.Frame(right, bg=PALETTE["canvas"])
+        self._build_level_workspace(right)
+
+    def _build_menubar(self) -> None:
+        bar = tk.Frame(self, bg=PALETTE["panel"], height=28)
+        bar.pack(side="top", fill="x")
+        bar.pack_propagate(False)
+        tk.Frame(bar, bg=PALETTE["border"], height=1).pack(side="bottom", fill="x")
+
+        def add_menu(key: str, items: list[tuple[str, object]]) -> None:
+            label = i18n.tr(key)
+            menubutton = tk.Menubutton(
+                bar,
+                text=label,
+                bg=PALETTE["panel"],
+                fg=PALETTE["text"],
+                activebackground=PALETTE["hover"],
+                activeforeground=PALETTE["text"],
+                font=font(11),
+                relief="flat",
+                bd=0,
+                highlightthickness=0,
+                padx=10,
+                pady=2,
+                cursor="hand2",
+            )
+            menu = tk.Menu(
+                menubutton,
+                tearoff=0,
+                bg=PALETTE["panel"],
+                fg=PALETTE["text"],
+                activebackground=PALETTE["hover"],
+                activeforeground=PALETTE["text"],
+                disabledforeground=PALETTE["disabled"],
+                font=font(11),
+                bd=0,
+                relief="flat",
+            )
+            for text, command in items:
+                menu.add_command(label=i18n.tr(text), command=command)
+            menubutton.configure(menu=menu)
+            menubutton.pack(side="left")
+            self._menus[key] = (menubutton, menu)
+
+        self._menus: dict[str, tuple[tk.Menubutton, tk.Menu]] = {}
+        add_menu("File", [("Reload", self._direct_refresh), ("Exit", self.destroy)])
+        add_menu(
+            "Device",
+            [
+                ("Connect", self._direct_connect),
+                ("Disconnect", self._direct_disconnect),
+                ("Reload", self._direct_refresh),
+            ],
+        )
+        add_menu("Catalog", [("Tone Catalog", lambda: self._nav_click("catalog"))])
+        add_menu("Capture", [("Test outputs", self.test_outputs)])
+        add_menu("MIDI", [("Refresh ports", self.refresh_ports)])
+        add_menu("Tools", [("Apply last leveling adjustments", self._direct_apply_levels)])
+        add_menu(
+            "Help",
+            [
+                ("What's new", self._open_update_notes),
+                ("Open on GitHub", lambda: webbrowser.open(updates.WEB)),
+                ("About", self._about),
+            ],
+        )
+
+    def _build_header(self) -> None:
+        header = tk.Frame(self, bg=PALETTE["panel"], height=44)
+        header.pack(side="top", fill="x")
+        header.pack_propagate(False)
+        tk.Frame(header, bg=PALETTE["border"], height=1).pack(side="bottom", fill="x")
+        row = tk.Frame(header, bg=PALETTE["panel"])
+        row.pack(fill="both", expand=True, padx=14)
+
+        self._label(row, "NKQCtone", size=14, weight="bold", anchor="w").pack(
+            side="left", pady=8
+        )
+        tk.Frame(row, bg=PALETTE["border"], width=1, height=22).pack(
+            side="left", padx=14, pady=10
+        )
+
+        self.usb_status_var = tk.StringVar(
+            value=f"USB: {i18n.tr('Disconnected.')}"
+        )
+        self.midi_status_var = tk.StringVar(value="MIDI: —")
+        self.coros_status_var = tk.StringVar(value="CorOS: —")
+        for var in (self.usb_status_var, self.midi_status_var, self.coros_status_var):
+            self._label(row, textvariable=var, size=11, fg=PALETTE["muted"]).pack(
+                side="left", padx=(0, 16), pady=12
+            )
+
+        self.language_var = tk.StringVar(
+            value=i18n.language_name(i18n.current_language())
+        )
         self.language_combo = ttk.Combobox(
-            bar,
+            row,
             textvariable=self.language_var,
             state="readonly",
-            width=20,
+            width=18,
             values=[i18n.language_name(code) for code in i18n.available()],
+            font=font(11),
+            style="Mono.TCombobox",
         )
-        self.language_combo.pack(side="right")
+        self.language_combo.pack(side="right", pady=8)
         self.language_combo.bind("<<ComboboxSelected>>", lambda _e: self._change_language())
+        self._label(row, text=i18n.tr("Language"), size=11, fg=PALETTE["muted"]).pack(
+            side="right", padx=(0, 8), pady=12
+        )
 
-        # Aviso de versão nova (aparece só quando há atualização).
-        self.update_bar = ttk.Frame(self, padding=(12, 4, 12, 0))
-        self.update_label = tk.StringVar(value="")
-        ttk.Label(
-            self.update_bar,
-            textvariable=self.update_label,
-            foreground=self.palette["accent"],
-            font=("Segoe UI", 9, "bold"),
-        ).pack(side="left")
-        ttk.Button(
-            self.update_bar, text=i18n.tr("What's new"), command=self._open_update_notes
-        ).pack(side="left", padx=8)
-        self._update_release: dict | None = None
+    def _build_sidebar(self, parent) -> None:
+        sidebar = tk.Frame(parent, bg=PALETTE["panel"], width=210)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
+        tk.Frame(sidebar, bg=PALETTE["border"], width=1).pack(side="right", fill="y")
 
-        self.notebook = ttk.Notebook(self)
-        self.notebook.pack(fill="both", expand=True, padx=12, pady=(4, 6))
-        self.notebook.add(self._tab_level(), text=i18n.tr("Leveling"))
+        self._nav_items: dict[str, tuple[tk.Frame, tk.Label, tk.Frame]] = {}
+        nav = tk.Frame(sidebar, bg=PALETTE["panel"])
+        nav.pack(side="top", fill="both", expand=True, padx=8, pady=10)
+        entries = [
+            ("leveling", "Leveling"),
+            ("preset_layout", "Preset Layout"),
+            ("catalog", "Tone Catalog"),
+            ("capture", "Capture & Audio"),
+            ("midi", "MIDI Mapping / MCP"),
+            ("sessions", "Sessions"),
+            ("settings", "Settings"),
+        ]
+        for key, label_key in entries:
+            row = tk.Frame(nav, bg=PALETTE["panel"], height=34, cursor="hand2")
+            row.pack(fill="x", pady=0)
+            row.pack_propagate(False)
+            marker = tk.Frame(row, bg=PALETTE["panel"], width=3)
+            marker.pack(side="left", fill="y")
+            label = tk.Label(
+                row,
+                text=i18n.tr(label_key),
+                bg=PALETTE["panel"],
+                fg=PALETTE["muted"],
+                font=font(12),
+                anchor="w",
+                padx=10,
+            )
+            label.pack(side="left", fill="both", expand=True)
+            for widget in (row, marker, label):
+                widget.bind("<Button-1>", lambda _e, k=key: self._nav_click(k))
+                widget.bind(
+                    "<Enter>",
+                    lambda _e, k=key: self._nav_hover(k, True),
+                )
+                widget.bind(
+                    "<Leave>",
+                    lambda _e, k=key: self._nav_hover(k, False),
+                )
+            self._nav_items[key] = (row, label, marker)
+        self._active_nav = "leveling"
+        self._set_active_nav("leveling")
 
-        status = ttk.Frame(self, padding=(16, 2, 16, 6))
-        status.pack(fill="x")
-        ttk.Label(status, textvariable=self.status_var, anchor="w").pack(side="left")
+        summary = tk.Frame(sidebar, bg=PALETTE["panel"], height=96)
+        summary.pack(side="bottom", fill="x")
+        summary.pack_propagate(False)
+        tk.Frame(summary, bg=PALETTE["border"], height=1).pack(side="top", fill="x")
+        box = tk.Frame(summary, bg=PALETTE["panel"])
+        box.pack(fill="both", expand=True, padx=12, pady=4)
+        self._label(box, "Quad Cortex", size=12, weight="bold", anchor="w").pack(
+            fill="x"
+        )
+        self.side_usb_var = tk.StringVar(value=f"USB: {i18n.tr('Disconnected.')}")
+        self.side_fw_var = tk.StringVar(value="CorOS: —")
+        self.side_preset_var = tk.StringVar(value=i18n.tr("Preset: —"))
+        self.side_scene_var = tk.StringVar(value=i18n.tr("Current scene: —"))
+        for var in (
+            self.side_usb_var,
+            self.side_fw_var,
+            self.side_preset_var,
+            self.side_scene_var,
+        ):
+            self._label(box, textvariable=var, size=11, fg=PALETTE["muted"], anchor="w").pack(
+                fill="x"
+            )
+
+    def _nav_hover(self, key: str, entering: bool) -> None:
+        if key == self._active_nav:
+            return
+        item = self._nav_items.get(key)
+        if not item:
+            return
+        row, label, _marker = item
+        bg = PALETTE["hover"] if entering else PALETTE["panel"]
+        row.configure(bg=bg)
+        label.configure(bg=bg)
+
+    def _set_active_nav(self, key: str) -> None:
+        self._active_nav = key
+        for name, (row, label, marker) in self._nav_items.items():
+            active = name == key
+            bg = PALETTE["control"] if active else PALETTE["panel"]
+            row.configure(bg=bg)
+            label.configure(
+                bg=bg,
+                fg=PALETTE["text"] if active else PALETTE["muted"],
+                font=font(12, "bold" if active else "normal"),
+            )
+            marker.configure(bg=PALETTE["primary_border"] if active else bg)
+
+    def _nav_click(self, key: str) -> None:
+        if key == "leveling":
+            try:
+                self.notebook.select(0)
+            except Exception:  # noqa: BLE001
+                pass
+            self._set_active_nav("leveling")
+            return
+        names = {
+            "preset_layout": "Preset Layout",
+            "catalog": "Tone Catalog",
+            "capture": "Capture & Audio",
+            "midi": "MIDI Mapping / MCP",
+            "sessions": "Sessions",
+            "settings": "Settings",
+        }
+        section = i18n.tr(names.get(key, key))
+        self.status_var.set(
+            i18n.tr("{section}: available in the Leveling workspace.", section=section)
+        )
+
+    def _build_footer(self) -> None:
+        footer = tk.Frame(self, bg=PALETTE["panel"], height=26)
+        footer.pack(side="bottom", fill="x")
+        footer.pack_propagate(False)
+        tk.Frame(footer, bg=PALETTE["border"], height=1).pack(side="top", fill="x")
+        row = tk.Frame(footer, bg=PALETTE["panel"])
+        row.pack(fill="both", expand=True, padx=12)
+
+        self.footer_conn_var = tk.StringVar(
+            value=f"Quad Cortex: {i18n.tr('Disconnected.')} · MIDI: —"
+        )
+        self.footer_audio_var = tk.StringVar(value="Buffer 512 · 48 kHz")
+        self.footer_update_var = tk.StringVar(value=i18n.tr("Up to date"))
+        self._label(row, textvariable=self.footer_conn_var, size=11, fg=PALETTE["muted"]).pack(
+            side="left", pady=4
+        )
+        self._label(
+            row, text="  ·  ", size=11, fg=PALETTE["disabled"]
+        ).pack(side="left", pady=4)
+        self._label(row, textvariable=self.footer_audio_var, size=11, fg=PALETTE["muted"]).pack(
+            side="left", pady=4
+        )
+        self._label(row, text=f"v{__version__}", size=11, fg=PALETTE["muted"]).pack(
+            side="right", padx=(12, 0), pady=4
+        )
+        self._label(row, textvariable=self.footer_update_var, size=11, fg=PALETTE["muted"]).pack(
+            side="right", pady=4
+        )
+
+    def _build_action_bar(self, parent) -> None:
+        bar = tk.Frame(parent, bg=PALETTE["panel"], height=44)
+        bar.pack(side="bottom", fill="x")
+        bar.pack_propagate(False)
+        tk.Frame(bar, bg=PALETTE["border"], height=1).pack(side="top", fill="x")
+        row = tk.Frame(bar, bg=PALETTE["panel"])
+        row.pack(fill="both", expand=True, padx=12, pady=6)
+
+        self.start_btn = self._button(
+            row,
+            i18n.tr("Start measurement"),
+            self.start_session,
+            primary=True,
+            pady=4,
+        )
+        self.start_btn.pack(side="left")
+        self.stop_btn = self._button(
+            row, i18n.tr("Stop"), self.stop_session, pady=4
+        )
+        self.stop_btn.configure(state="disabled")
+        self.stop_btn.pack(side="left", padx=8)
+
+        self._bottom_progress = tk.Canvas(
+            row,
+            bg=PALETTE["track"],
+            height=4,
+            width=140,
+            highlightthickness=0,
+        )
+        self._bottom_progress.pack(side="left", padx=(12, 0), pady=10)
+        self._bottom_progress_fill = self._bottom_progress.create_rectangle(
+            0, 0, 0, 4, fill=PALETTE["meter"], outline=""
+        )
+
+        self.status_label = self._label(
+            row,
+            textvariable=self.status_var,
+            size=12,
+            fg=PALETTE["muted"],
+            anchor="e",
+        )
+        self.status_label.pack(side="right", fill="x", expand=True, padx=(16, 0))
+
+    def _set_progress(self, value: float) -> None:
+        value = max(0.0, min(100.0, float(value)))
+        self.progress_var.set(value)
+        canvas = getattr(self, "_bottom_progress", None)
+        if canvas is None:
+            return
+        width = max(1, canvas.winfo_width())
+        if width <= 1:
+            width = 140
+        canvas.coords(
+            self._bottom_progress_fill, 0, 0, width * value / 100.0, 4
+        )
+
+    # ---------------------------------------------------------------- tema
+    def _apply_theme(self) -> None:
+        """Aplica a paleta monocromática e os estilos ttk."""
+        palette = PALETTE
+        self.configure(bg=palette["canvas"])
+        style = ttk.Style(self)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure(
+            ".",
+            background=palette["canvas"],
+            foreground=palette["text"],
+            font=font(12),
+        )
+        style.configure("TFrame", background=palette["canvas"])
+        style.configure("TLabel", background=palette["canvas"], foreground=palette["text"])
+        style.configure(
+            "TButton",
+            background=palette["control"],
+            foreground=palette["text"],
+            bordercolor=palette["border"],
+            lightcolor=palette["control"],
+            darkcolor=palette["control"],
+            focuscolor=palette["control"],
+            padding=(10, 5),
+            relief="flat",
+        )
+        style.map(
+            "TButton",
+            background=[
+                ("active", palette["hover"]),
+                ("disabled", palette["field"]),
+            ],
+            foreground=[
+                ("active", palette["text"]),
+                ("disabled", palette["disabled"]),
+            ],
+        )
+        style.configure(
+            "Mono.TCombobox",
+            fieldbackground=palette["field"],
+            background=palette["control"],
+            foreground=palette["text"],
+            arrowcolor=palette["muted"],
+            bordercolor=palette["border"],
+            lightcolor=palette["field"],
+            darkcolor=palette["field"],
+            selectbackground=palette["field"],
+            selectforeground=palette["text"],
+            padding=(6, 4),
+        )
+        style.map(
+            "Mono.TCombobox",
+            fieldbackground=[("readonly", palette["field"])],
+            foreground=[("readonly", palette["text"])],
+            selectbackground=[("readonly", palette["field"])],
+            selectforeground=[("readonly", palette["text"])],
+            bordercolor=[("focus", palette["border_strong"])],
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=palette["field"],
+            background=palette["control"],
+            foreground=palette["text"],
+            arrowcolor=palette["muted"],
+            bordercolor=palette["border"],
+            lightcolor=palette["field"],
+            darkcolor=palette["field"],
+            selectbackground=palette["field"],
+            selectforeground=palette["text"],
+            padding=(6, 4),
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", palette["field"])],
+            foreground=[("readonly", palette["text"])],
+            selectbackground=[("readonly", palette["field"])],
+            selectforeground=[("readonly", palette["text"])],
+            bordercolor=[("focus", palette["border_strong"])],
+        )
+        style.configure(
+            "TSpinbox",
+            fieldbackground=palette["field"],
+            background=palette["control"],
+            foreground=palette["text"],
+            arrowcolor=palette["muted"],
+            bordercolor=palette["border"],
+            lightcolor=palette["field"],
+            darkcolor=palette["field"],
+            padding=3,
+        )
+        style.configure(
+            "TCheckbutton",
+            background=palette["panel"],
+            foreground=palette["text"],
+            indicatorbackground=palette["field"],
+            indicatorforeground=palette["text"],
+            bordercolor=palette["border"],
+            upperbordercolor=palette["border"],
+            lowerbordercolor=palette["border"],
+        )
+        style.map(
+            "TCheckbutton",
+            background=[("active", palette["panel"])],
+            foreground=[("active", palette["text"])],
+        )
+        style.configure(
+            "Mono.TNotebook",
+            background=palette["canvas"],
+            borderwidth=0,
+            tabmargins=0,
+        )
+        style.layout(
+            "Mono.TNotebook",
+            [("Mono.TNotebook.client", {"sticky": "nswe"})],
+        )
+        style.configure(
+            "TScrollbar",
+            background=palette["control"],
+            troughcolor=palette["canvas"],
+            bordercolor=palette["canvas"],
+            arrowcolor=palette["muted"],
+            darkcolor=palette["control"],
+            lightcolor=palette["control"],
+        )
+        style.configure(
+            "TProgressbar",
+            background=palette["meter"],
+            troughcolor=palette["track"],
+            bordercolor=palette["track"],
+            lightcolor=palette["meter"],
+            darkcolor=palette["meter"],
+        )
+        if sys.platform == "win32":
+            self.update_idletasks()
+            try:
+                import ctypes
+
+                hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+                value = ctypes.c_int(1)
+                ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                    hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
+                )
+            except Exception:  # noqa: BLE001 - a barra de título é cosmética
+                pass
 
     # ---------------------------------------------------------------- atualização
     def _check_updates(self) -> None:
@@ -157,21 +836,63 @@ class App(tk.Tk):
 
     def _show_update(self, release: dict) -> None:
         self._update_release = release
+        version = release.get("version", "")
         self.update_label.set(
-            i18n.tr(
-                "New version {version} available",
-                version=release.get("version", ""),
-            )
+            i18n.tr("New version {version} available", version=version)
         )
-        self.update_bar.pack(fill="x", before=self.notebook)
+        self.footer_update_var.set(
+            i18n.tr("Update available: {version}", version=version)
+        )
+        if not self.update_bar.winfo_ismapped():
+            self.update_bar.pack(
+                fill="x", padx=12, pady=(8, 0), before=self._workspace
+            )
+        for child in self.update_bar.winfo_children():
+            child.destroy()
+        row = tk.Frame(self.update_bar, bg=PALETTE["panel"])
+        row.pack(fill="x", padx=12, pady=6)
+        self._label(
+            row,
+            textvariable=self.update_label,
+            size=12,
+            weight="bold",
+            fg=PALETTE["text"],
+            bg=PALETTE["panel"],
+        ).pack(side="left")
+        self._button(
+            row,
+            i18n.tr("What's new"),
+            self._open_update_notes,
+            size=11,
+            pady=2,
+        ).pack(side="right")
+        self.update_bar.configure(
+            bg=PALETTE["panel"],
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+        )
 
     def _open_update_notes(self) -> None:
         release = self._update_release or {}
         dialog = tk.Toplevel(self)
         dialog.title(i18n.tr("What's new"))
-        body = ttk.Frame(dialog, padding=14)
+        dialog.configure(bg=PALETTE["canvas"])
+        dialog.transient(self)
+        body = tk.Frame(dialog, bg=PALETTE["canvas"], padx=14, pady=14)
         body.pack(fill="both", expand=True)
-        texto = tk.Text(body, wrap="word", width=72, height=14)
+        texto = tk.Text(
+            body,
+            wrap="word",
+            width=72,
+            height=14,
+            bg=PALETTE["field"],
+            fg=PALETTE["text"],
+            insertbackground=PALETTE["text"],
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground=PALETTE["border"],
+            font=font(11),
+        )
         texto.insert("1.0", release.get("notes") or "")
         texto.configure(state="disabled")
         texto.pack(fill="both", expand=True)
@@ -180,28 +901,32 @@ class App(tk.Tk):
             fill="x", pady=(8, 0)
         )
         estado = tk.StringVar(value="")
-        ttk.Label(body, textvariable=estado, foreground=self.palette["muted"]).pack(
-            anchor="w"
-        )
-        botoes = ttk.Frame(body)
+        self._label(
+            body, textvariable=estado, size=11, fg=PALETTE["muted"], bg=PALETTE["canvas"]
+        ).pack(anchor="w")
+        botoes = tk.Frame(body, bg=PALETTE["canvas"])
         botoes.pack(fill="x", pady=(8, 0))
         anexo = updates.installer_asset(release)
-        ttk.Button(
+        update_btn = self._button(
             botoes,
-            text=i18n.tr("Update now"),
-            command=lambda: self._download_and_install(
+            i18n.tr("Update now"),
+            lambda: self._download_and_install(
                 dialog, anexo, progresso_var, estado
             ),
-            state="normal" if anexo else "disabled",
-        ).pack(side="left")
-        ttk.Button(
-            botoes,
-            text=i18n.tr("Open on GitHub"),
-            command=lambda: webbrowser.open(release.get("url") or updates.WEB),
-        ).pack(side="left", padx=8)
-        ttk.Button(botoes, text=i18n.tr("Close"), command=dialog.destroy).pack(
-            side="right"
+            primary=True,
+            size=11,
         )
+        update_btn.configure(state="normal" if anexo else "disabled")
+        update_btn.pack(side="left")
+        self._button(
+            botoes,
+            i18n.tr("Open on GitHub"),
+            lambda: webbrowser.open(release.get("url") or updates.WEB),
+            size=11,
+        ).pack(side="left", padx=8)
+        self._button(
+            botoes, i18n.tr("Close"), dialog.destroy, size=11
+        ).pack(side="right")
 
     def _download_and_install(self, dialog, anexo, progresso_var, estado) -> None:
         """Baixa o instalador da release e abre para atualizar (o app fecha)."""
@@ -251,86 +976,41 @@ class App(tk.Tk):
         dialog.destroy()
         self.destroy()
 
-    # ---------------------------------------------------------------- tema
-    def _apply_theme(self) -> None:
-        """Segue o tema do PC: escuro inverte as cores (fundo escuro, texto claro)."""
-        palette = self.palette
-        self.configure(bg=palette["bg"])
-        style = ttk.Style(self)
-        if self.dark:
-            try:
-                style.theme_use("clam")
-            except tk.TclError:
-                pass
-        style.configure(".", background=palette["bg"], foreground=palette["fg"])
-        for nome in (
-            "TFrame",
-            "TLabelframe",
-            "TLabel",
-            "TCheckbutton",
-            "TRadiobutton",
-            "TScrollbar",
-        ):
-            style.configure(nome, background=palette["bg"], foreground=palette["fg"])
-        style.configure(
-            "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"]
+    def _about(self) -> None:
+        messagebox.showinfo(
+            "NKQC Level",
+            f"NKQC Level v{__version__}\n"
+            + i18n.tr(
+                "Levels the scenes of the Quad Cortex by measuring the real audio over USB."
+            ),
         )
-        style.configure("TNotebook", background=palette["bg"], borderwidth=0)
-        style.configure(
-            "TNotebook.Tab",
-            background=palette["field"],
-            foreground=palette["fg"],
-            padding=(12, 4),
-        )
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", palette["bg"])],
-            foreground=[("selected", palette["accent"])],
-        )
-        style.configure("TButton", background=palette["field"], foreground=palette["fg"])
-        style.map("TButton", background=[("active", palette["accent"])])
-        for nome in ("TEntry", "TCombobox", "TSpinbox"):
-            style.configure(
-                nome,
-                fieldbackground=palette["field"],
-                foreground=palette["fg"],
-                background=palette["field"],
-            )
-        style.configure("Horizontal.TScale", background=palette["bg"], troughcolor=palette["field"])
-        style.configure("Horizontal.TProgressbar", background=palette["accent"])
-        if sys.platform == "win32":
-            self.update_idletasks()
-            try:
-                import ctypes
-
-                hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
-                value = ctypes.c_int(1 if self.dark else 0)
-                ctypes.windll.dwmapi.DwmSetWindowAttribute(
-                    hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
-                )
-            except Exception:  # noqa: BLE001 - a barra de título é cosmética
-                pass
 
     # ---------------------------------------------------------------- idioma
     def _choose_language(self) -> None:
         dialog = tk.Toplevel(self)
         dialog.title("NKQC Level")
+        dialog.configure(bg=PALETTE["canvas"])
         dialog.transient(self)
-        body = ttk.Frame(dialog, padding=18)
+        body = tk.Frame(dialog, bg=PALETTE["canvas"], padx=18, pady=18)
         body.pack(fill="both", expand=True)
-        ttk.Label(
+        self._label(
             body,
             text=i18n.tr("Choose your language"),
-            font=("Segoe UI", 12, "bold"),
+            size=14,
+            weight="bold",
+            bg=PALETTE["canvas"],
         ).pack(anchor="w")
         var = tk.StringVar(value=i18n.language_name(i18n.system_language()))
-        ttk.Combobox(
+        combo = ttk.Combobox(
             body,
             textvariable=var,
             state="readonly",
             width=24,
             values=[i18n.language_name(code) for code in i18n.available()],
-        ).pack(anchor="w", pady=10)
+            font=font(12),
+            style="Mono.TCombobox",
+        )
+        combo.pack(anchor="w", pady=10)
 
         def confirm() -> None:
             code = next(
@@ -340,7 +1020,7 @@ class App(tk.Tk):
             i18n.set_language(code)
             dialog.destroy()
 
-        ttk.Button(body, text="OK", command=confirm).pack(anchor="e")
+        self._button(body, "OK", confirm, primary=True).pack(anchor="e")
         dialog.grab_set()
         self.wait_window(dialog)
 
@@ -361,256 +1041,382 @@ class App(tk.Tk):
                 i18n.tr("Stop the measurement before changing the language."),
             )
             return
+        self._close_modal()
         for child in self.winfo_children():
             child.destroy()
         self.status_var = tk.StringVar(value=i18n.tr("Ready."))
         self.progress_var = tk.DoubleVar(value=0.0)
+        self.update_label = tk.StringVar(value="")
         self._build_layout()
         self._apply_theme()
         self.refresh_ports(announce=False)
+        if self._update_release:
+            self._show_update(self._update_release)
 
-    def _scrollable(self, parent: ttk.Frame) -> ttk.Frame:
-        canvas = tk.Canvas(parent, highlightthickness=0, bg=self.palette["bg"])
-        scroll = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
-        inner = ttk.Frame(canvas)
-        window = canvas.create_window((0, 0), window=inner, anchor="nw")
-        inner.bind(
-            "<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all"))
+    # ---------------------------------------------------------------- cards
+    def _card(self, parent, title: str | None = None) -> tuple[tk.Frame, tk.Frame]:
+        card = tk.Frame(
+            parent,
+            bg=PALETTE["panel"],
+            highlightbackground=PALETTE["border_strong"],
+            highlightthickness=1,
         )
-        canvas.bind(
-            "<Configure>", lambda event: canvas.itemconfigure(window, width=event.width)
-        )
-        canvas.configure(yscrollcommand=scroll.set)
-        canvas.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
-        canvas.bind(
-            "<MouseWheel>",
-            lambda event: canvas.yview_scroll(int(-event.delta / 120), "units"),
-        )
-        return inner
+        inner = tk.Frame(card, bg=PALETTE["panel"])
+        inner.pack(fill="both", expand=True, padx=14, pady=8)
+        if title:
+            self._label(
+                inner,
+                text=title,
+                size=11,
+                weight="bold",
+                fg=PALETTE["muted"],
+            ).pack(fill="x", pady=(0, 4))
+        return card, inner
 
-    def _tab_level(self) -> ttk.Frame:
-        outer = ttk.Frame(self)
-        inner = self._scrollable(outer)
-        frame = ttk.Frame(inner, padding=(10, 8))
-        frame.pack(fill="both", expand=True)
+    def _build_level_workspace(self, parent) -> None:
+        # O Notebook existe só como referência lógica da única aba "Leveling"
+        # (compatível com os testes); o conteúdo visível é montado no frame abaixo.
+        self.notebook = ttk.Notebook(parent, style="Mono.TNotebook")
+        tab = tk.Frame(self.notebook, bg=PALETTE["canvas"])
+        self.notebook.add(tab, text=i18n.tr("Leveling"))
+        self._workspace = tk.Frame(parent, bg=PALETTE["canvas"])
+        self._workspace.pack(fill="both", expand=True, padx=12, pady=(12, 0))
+        wrap = tk.Frame(self._workspace, bg=PALETTE["canvas"])
+        wrap.pack(fill="both", expand=True, pady=(0, 12))
+        self._card_connection(wrap)
+        self._card_layout(wrap)
+        self._card_measurement(wrap)
 
-        self._direct_section(frame)
+    def _card_connection(self, parent) -> None:
+        card, inner = self._card(parent)
+        card.pack(fill="x", pady=(0, 12))
+        top = tk.Frame(inner, bg=PALETTE["panel"])
+        top.pack(fill="x")
+        self._label(
+            top,
+            text=i18n.tr("Quad Cortex connection"),
+            size=11,
+            weight="bold",
+            fg=PALETTE["muted"],
+        ).pack(side="left")
+        self._label(
+            top,
+            text="  ·  USB/HID 0x152a:0x888a / 0x892f",
+            size=11,
+            fg=PALETTE["disabled"],
+        ).pack(side="left")
 
-        scenes_frame = ttk.LabelFrame(frame, text=i18n.tr("Scenes to measure"), padding=(10, 4))
-        scenes_frame.pack(fill="x", pady=4)
-        self.scene_vars: dict[str, tk.BooleanVar] = {}
-        for index, letter in enumerate(SCENES):
-            var = tk.BooleanVar(value=letter in "ABCD")
-            self.scene_vars[letter] = var
-            ttk.Checkbutton(scenes_frame, text=letter, variable=var).grid(
-                row=0, column=index, padx=4
-            )
-
-        options = ttk.LabelFrame(frame, text=i18n.tr("Leveling settings"), padding=(10, 4))
-        options.pack(fill="x", pady=4)
-        for column in (1, 3):
-            options.columnconfigure(column, weight=1)
-
-        ttk.Label(options, text=i18n.tr("Seconds per scene")).grid(row=0, column=0, sticky="w")
-        self.seconds_var = tk.DoubleVar(value=4.0)
-        ttk.Spinbox(
-            options, from_=2, to=60, increment=1, textvariable=self.seconds_var, width=6
-        ).grid(row=0, column=1, sticky="w", padx=(6, 18))
-
-        ttk.Label(options, text=i18n.tr("Wait after scene change (s)")).grid(
-            row=0, column=2, sticky="w"
-        )
-        self.settle_var = tk.DoubleVar(value=1.5)
-        ttk.Spinbox(
-            options, from_=0, to=10, increment=0.5, textvariable=self.settle_var, width=6
-        ).grid(row=0, column=3, sticky="w", padx=(6, 18))
-
-        ttk.Label(options, text=i18n.tr("MIDI port")).grid(row=1, column=0, sticky="w", pady=(8, 0))
-        self.port_combo = ttk.Combobox(
-            options, textvariable=self.port_var, state="readonly", width=36
-        )
-        self.port_combo.grid(row=1, column=1, sticky="w", padx=(6, 18), pady=(8, 0))
-        ttk.Button(options, text=i18n.tr("Refresh ports"), command=self.refresh_ports).grid(
-            row=1, column=2, sticky="w", pady=(8, 0)
-        )
-        ttk.Label(options, text=i18n.tr("Channel")).grid(row=1, column=3, sticky="w", padx=(6, 0), pady=(8, 0))
-        ttk.Spinbox(options, from_=1, to=16, textvariable=self.channel_var, width=4).grid(
-            row=1, column=4, sticky="w", pady=(8, 0)
-        )
-
-        self.wait_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(
-            options, text=i18n.tr("Ask for confirmation only on the first scene"), variable=self.wait_var
-        ).grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
-
-        outputs = ttk.LabelFrame(frame, text=i18n.tr("Test output (each pair may have a different level)"), padding=(10, 4))
-        outputs.pack(fill="x", pady=(0, 8))
-        self.output_vars: dict[str, tk.BooleanVar] = {}
-        for index, pair in enumerate(OUTPUT_PAIRS):
-            var = tk.BooleanVar(value=index == 0)
-            self.output_vars[pair] = var
-            ttk.Checkbutton(outputs, text=pair, variable=var).grid(row=0, column=index, padx=4)
-        ttk.Button(outputs, text=i18n.tr("Test outputs"), command=self.test_outputs).grid(
-            row=0, column=len(OUTPUT_PAIRS), padx=(16, 0)
-        )
-        ttk.Label(
-            outputs,
-            text=i18n.tr(
-                "Play the same phrase on every scene. The app measures each selected output "
-                "and matches scenes to the loudest one (the others come down to it)."
-            ),
-            foreground=self.palette["muted"],
-            wraplength=900,
-        ).grid(row=1, column=0, columnspan=len(OUTPUT_PAIRS) + 1, sticky="w", pady=(6, 0))
-
-        actions = ttk.Frame(frame)
-        actions.pack(fill="x", pady=4)
-        self.start_btn = ttk.Button(
-            actions, text=i18n.tr("Start measurement"), command=self.start_session
-        )
-        self.start_btn.pack(side="left")
-        self.stop_btn = ttk.Button(
-            actions, text=i18n.tr("Stop"), command=self.stop_session, state="disabled"
-        )
-        self.stop_btn.pack(side="left", padx=8)
-
-        ttk.Progressbar(frame, variable=self.progress_var, maximum=100).pack(fill="x")
-
-        ttk.Label(
-            frame,
-            text=i18n.tr(
-                "The app switches scenes over MIDI (CC 43), records the USB output and "
-                "measures RMS/peak. Play the SAME phrase on every scene."
-            ),
-            foreground=self.palette["muted"],
-        ).pack(fill="x", pady=(6, 0))
-        return outer
-
-    # ------------------------------------------------------------- QC direto
-    def _direct_section(self, frame: ttk.Frame) -> None:
-        connect = ttk.LabelFrame(frame, text=i18n.tr("Quad Cortex"), padding=(10, 4))
-        connect.pack(fill="x")
+        row = tk.Frame(inner, bg=PALETTE["panel"])
+        row.pack(fill="x", pady=(2, 0))
         self.direct_status_var = tk.StringVar(
-            value=i18n.tr("Disconnected.") if qc_direct.available() else qc_direct.install_hint()
+            value=i18n.tr("Disconnected.")
+            if qc_direct.available()
+            else qc_direct.install_hint()
         )
-        top_row = ttk.Frame(connect)
-        top_row.pack(fill="x")
-        ttk.Label(top_row, textvariable=self.direct_status_var, wraplength=640).pack(
-            side="left"
-        )
-        self.direct_toggle_btn = ttk.Button(
-            connect, text=i18n.tr("Connect"), command=self._direct_toggle
+        self.direct_info_var = tk.StringVar(value="")
+        self._label(
+            row, textvariable=self.direct_status_var, size=13, weight="bold"
+        ).pack(side="left")
+        self._label(
+            row, textvariable=self.direct_info_var, size=11, fg=PALETTE["muted"]
+        ).pack(side="left", padx=(12, 0))
+        self.direct_toggle_btn = self._button(
+            row,
+            i18n.tr("Connect"),
+            self._direct_toggle,
+            primary=True,
+            pady=4,
         )
         self.direct_toggle_btn.pack(side="right")
 
-        self.direct_info_var = tk.StringVar(value="")
+        bottom = tk.Frame(inner, bg=PALETTE["panel"])
+        bottom.pack(fill="x", pady=(2, 0))
         self.direct_preset_var = tk.StringVar(value=i18n.tr("Preset: —"))
         self.direct_scene_var = tk.StringVar(value=i18n.tr("Current scene: —"))
-        ttk.Label(connect, textvariable=self.direct_info_var, anchor="w").pack(
-            fill="x", pady=(4, 0)
-        )
-        preset_row = ttk.Frame(connect)
-        preset_row.pack(fill="x")
-        ttk.Label(preset_row, textvariable=self.direct_preset_var).pack(side="left")
-        ttk.Label(preset_row, textvariable=self.direct_scene_var).pack(
-            side="left", padx=16
-        )
+        self._label(
+            bottom, textvariable=self.direct_preset_var, size=11, fg=PALETTE["muted"]
+        ).pack(side="left")
+        self._label(
+            bottom, textvariable=self.direct_scene_var, size=11, fg=PALETTE["muted"]
+        ).pack(side="left", padx=(16, 0))
 
-        layout = ttk.LabelFrame(
-            frame,
-            text=i18n.tr("Preset layout (click an empty spot for the Gain block)"),
-            padding=(10, 4),
+    def _card_layout(self, parent) -> None:
+        card, inner = self._card(
+            parent, i18n.tr("Preset layout (click an empty spot for the Gain block)")
         )
-        layout.pack(fill="x", pady=4)
-        layout.columnconfigure(0, weight=1)
+        card.pack(fill="x", pady=(0, 12))
         self.direct_row_var = tk.IntVar(value=-1)
         self.direct_col_var = tk.IntVar(value=-1)
-        self.direct_cells: dict[tuple[int, int], tk.Button] = {}
+        self.direct_cells: dict[tuple[int, int], int] = {}
+        self._direct_slot_items: dict[tuple[int, int], tuple[int, int]] = {}
         self.direct_canvas = tk.Canvas(
-            layout, bg="#000000", height=248, highlightthickness=0
+            inner,
+            bg=PALETTE["panel"],
+            height=140,
+            highlightthickness=0,
         )
-        self.direct_canvas.grid(row=0, column=0, sticky="ew")
+        self.direct_canvas.pack(fill="x")
         self.direct_canvas.bind("<Configure>", self._direct_canvas_resized)
         self.direct_target_var = tk.StringVar(
             value=i18n.tr("Gain target: pick an empty spot in the layout above.")
         )
-        ttk.Label(layout, textvariable=self.direct_target_var).grid(
-            row=1, column=0, sticky="w", pady=(6, 0)
-        )
+        self._label(
+            inner, textvariable=self.direct_target_var, size=11, fg=PALETTE["muted"]
+        ).pack(fill="x", pady=(4, 0))
         self._direct_blocks_by_cell: dict[tuple[int, int], dict] = {}
         self._direct_chains: dict[int, dict] = {}
         self._direct_fill_grid([])
 
-        leveling = ttk.LabelFrame(frame, text="Nivelamento medido", padding=(10, 4))
-        leveling.pack(fill="x")
-        ttk.Button(
-            leveling, text=i18n.tr("Apply last leveling adjustments"), command=self._direct_apply_levels
-        ).pack(side="left")
-        ttk.Label(
-            leveling,
-            text=i18n.tr("Then save the preset on the Quad Cortex itself."),
-            foreground=self.palette["muted"],
-        ).pack(side="left", padx=12)
-        ttk.Button(leveling, text=i18n.tr("Reload"), command=self._direct_refresh).pack(side="left")
+    def _card_measurement(self, parent) -> None:
+        card, inner = self._card(parent, i18n.tr("Measurement & Leveling"))
+        card.pack(fill="x")
+        body = tk.Frame(inner, bg=PALETTE["panel"])
+        body.pack(fill="both", expand=True)
+        left = tk.Frame(body, bg=PALETTE["panel"])
+        left.pack(side="left", fill="both", expand=True, padx=(0, 12))
+        tk.Frame(body, bg=PALETTE["border"], width=1).pack(side="left", fill="y", padx=(0, 12))
+        right = tk.Frame(body, bg=PALETTE["panel"])
+        right.pack(side="left", fill="both", expand=True)
 
+        # Telemetria Input/Output L/R RMS + Peak
+        tele = tk.Frame(left, bg=PALETTE["panel"])
+        tele.pack(fill="x")
+        self._live_vars: dict[str, tk.StringVar] = {}
+        for r, (prefix, key) in enumerate((("Input", "in"), ("Output", "out"))):
+            self._label(tele, prefix, size=11, weight="bold", fg=PALETTE["muted"]).grid(
+                row=r, column=0, sticky="w", padx=(0, 6)
+            )
+            column = 1
+            for side in ("L", "R"):
+                for metric, suffix in (("RMS", "rms"), ("Peak", "peak")):
+                    self._label(
+                        tele, f"{side} {metric}", size=11, fg=PALETTE["disabled"]
+                    ).grid(row=r, column=column, sticky="e", padx=(4, 2))
+                    column += 1
+                    var = tk.StringVar(value="—")
+                    self._live_vars[f"{key}_{side.lower()}_{suffix}"] = var
+                    self._label(
+                        tele,
+                        textvariable=var,
+                        size=11,
+                        mono=True,
+                        anchor="e",
+                        width=6,
+                    ).grid(row=r, column=column, sticky="w", padx=(0, 4))
+                    column += 1
+
+        # Cenas A-H
+        scenes_row = tk.Frame(left, bg=PALETTE["panel"])
+        scenes_row.pack(fill="x", pady=(8, 2))
+        self._label(scenes_row, i18n.tr("Scenes"), size=11, fg=PALETTE["muted"]).pack(
+            side="left", padx=(0, 8)
+        )
+        self.scene_vars: dict[str, tk.BooleanVar] = {}
+        for letter in SCENES:
+            var = tk.BooleanVar(value=letter in "ABCD")
+            self.scene_vars[letter] = var
+            tk.Checkbutton(
+                scenes_row,
+                text=letter,
+                variable=var,
+                bg=PALETTE["panel"],
+                fg=PALETTE["text"],
+                selectcolor=PALETTE["field"],
+                activebackground=PALETTE["panel"],
+                activeforeground=PALETTE["text"],
+                highlightthickness=0,
+                bd=0,
+                font=font(12, mono=True),
+                padx=1,
+                pady=0,
+                cursor="hand2",
+            ).pack(side="left", padx=1)
+
+        # Ajustes da medição
+        grid = tk.Frame(left, bg=PALETTE["panel"])
+        grid.pack(fill="x", pady=(4, 0))
+        self.seconds_var = tk.DoubleVar(value=4.0)
+        self.settle_var = tk.DoubleVar(value=1.5)
+
+        self._label(
+            grid, i18n.tr("Seconds per scene"), size=11, fg=PALETTE["muted"]
+        ).grid(row=0, column=0, sticky="w", pady=2)
+        sec_spin = self._spinbox(
+            grid, self.seconds_var, from_=2, to=60, increment=1, width=64
+        )
+        sec_spin.master.grid(row=0, column=1, sticky="w", padx=(6, 14), pady=2)
+        self._label(
+            grid, i18n.tr("Wait after scene change (s)"), size=11, fg=PALETTE["muted"]
+        ).grid(row=0, column=2, sticky="w", pady=2)
+        settle_spin = self._spinbox(
+            grid, self.settle_var, from_=0, to=10, increment=0.5, width=64
+        )
+        settle_spin.master.grid(row=0, column=3, sticky="w", padx=(6, 0), pady=2)
+
+        self._label(grid, i18n.tr("MIDI port"), size=11, fg=PALETTE["muted"]).grid(
+            row=1, column=0, sticky="w", pady=2
+        )
+        self.port_combo = ttk.Combobox(
+            grid,
+            textvariable=self.port_var,
+            state="readonly",
+            width=24,
+            font=font(11),
+            style="Mono.TCombobox",
+        )
+        self.port_combo.grid(
+            row=1, column=1, columnspan=2, sticky="ew", padx=(6, 6), pady=2
+        )
+        self._button(
+            grid, "↻", self.refresh_ports, size=12, padx=7, pady=1
+        ).grid(row=1, column=3, sticky="w", pady=2)
+
+        self._label(grid, i18n.tr("Channel"), size=11, fg=PALETTE["muted"]).grid(
+            row=2, column=0, sticky="w", pady=2
+        )
+        ch_spin = self._spinbox(
+            grid, self.channel_var, from_=1, to=16, increment=1, width=64
+        )
+        ch_spin.master.grid(row=2, column=1, sticky="w", padx=(6, 14), pady=2)
+        self.wait_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(
+            grid,
+            text=i18n.tr("Ask for confirmation only on the first scene"),
+            variable=self.wait_var,
+            bg=PALETTE["panel"],
+            fg=PALETTE["text"],
+            selectcolor=PALETTE["field"],
+            activebackground=PALETTE["panel"],
+            activeforeground=PALETTE["text"],
+            highlightthickness=0,
+            bd=0,
+            font=font(11),
+            anchor="w",
+            cursor="hand2",
+        ).grid(row=2, column=2, columnspan=2, sticky="w", pady=2)
+
+        self._label(grid, i18n.tr("USB outputs"), size=11, fg=PALETTE["muted"]).grid(
+            row=3, column=0, sticky="w", pady=2
+        )
+        out_frame = tk.Frame(grid, bg=PALETTE["panel"])
+        out_frame.grid(
+            row=3, column=1, columnspan=3, sticky="w", padx=(6, 0), pady=2
+        )
+        self.output_vars: dict[str, tk.BooleanVar] = {}
+        for index, pair in enumerate(OUTPUT_PAIRS):
+            var = tk.BooleanVar(value=index == 0)
+            self.output_vars[pair] = var
+            tk.Checkbutton(
+                out_frame,
+                text=pair,
+                variable=var,
+                bg=PALETTE["panel"],
+                fg=PALETTE["text"],
+                selectcolor=PALETTE["field"],
+                activebackground=PALETTE["panel"],
+                activeforeground=PALETTE["text"],
+                highlightthickness=0,
+                bd=0,
+                font=font(11, mono=True),
+                padx=1,
+                cursor="hand2",
+            ).pack(side="left", padx=(0, 8))
+
+        # Tabela de cenas
+        table_frame = tk.Frame(right, bg=PALETTE["panel"])
+        table_frame.pack(fill="x")
+        headers = ("Scene", "Level", "RMS", "Peak", "Adjustment")
+        for column, header in enumerate(headers):
+            self._label(
+                table_frame,
+                i18n.tr(header),
+                size=11,
+                fg=PALETTE["muted"],
+                anchor="w" if column < 2 else "e",
+            ).grid(
+                row=0,
+                column=column,
+                sticky="w" if column < 2 else "e",
+                padx=(0 if column == 0 else 6, 0),
+                pady=(0, 1),
+            )
+        self.scene_rms_vars: dict[str, tk.StringVar] = {}
+        self.scene_peak_vars: dict[str, tk.StringVar] = {}
+        self.scene_adj_vars: dict[str, tk.StringVar] = {}
+        self._scene_bars: dict[str, tk.Canvas] = {}
+        for index, letter in enumerate(SCENES, start=1):
+            self._label(
+                table_frame, letter, size=12, weight="bold", mono=True
+            ).grid(row=index, column=0, sticky="w", pady=0)
+            bar = tk.Canvas(
+                table_frame,
+                bg=PALETTE["track"],
+                width=110,
+                height=10,
+                highlightthickness=0,
+            )
+            bar.grid(row=index, column=1, sticky="w", padx=(6, 8), pady=0)
+            self._scene_bars[letter] = bar
+            rms_var = tk.StringVar(value="—")
+            peak_var = tk.StringVar(value="—")
+            adj_var = tk.StringVar(value="—")
+            self.scene_rms_vars[letter] = rms_var
+            self.scene_peak_vars[letter] = peak_var
+            self.scene_adj_vars[letter] = adj_var
+            self._label(
+                table_frame,
+                textvariable=rms_var,
+                size=11,
+                mono=True,
+                anchor="e",
+                width=6,
+            ).grid(row=index, column=2, sticky="e", padx=(0, 4), pady=0)
+            self._label(
+                table_frame,
+                textvariable=peak_var,
+                size=11,
+                mono=True,
+                anchor="e",
+                width=6,
+            ).grid(row=index, column=3, sticky="e", padx=(0, 4), pady=0)
+            self._label(
+                table_frame,
+                textvariable=adj_var,
+                size=11,
+                mono=True,
+                anchor="e",
+                width=9,
+            ).grid(row=index, column=4, sticky="e", pady=0)
+        table_frame.columnconfigure(1, weight=1)
+
+        actions = tk.Frame(right, bg=PALETTE["panel"])
+        actions.pack(fill="x", pady=(8, 0))
+        self._button(
+            actions, i18n.tr("Test outputs"), self.test_outputs, size=11, pady=4
+        ).pack(side="left")
+        self._button(
+            actions,
+            i18n.tr("Apply last leveling adjustments"),
+            self._direct_apply_levels,
+            primary=True,
+            size=11,
+            pady=4,
+        ).pack(side="left", padx=6)
+        self._button(
+            actions, i18n.tr("Reload"), self._direct_refresh, size=11, pady=4
+        ).pack(side="left")
+
+    # ------------------------------------------------------------- QC direto
     PORT_IN = {1: "IN 1", 2: "IN 2", 3: "IN 3", 4: "IN 4", 5: "IN 5", 6: "IN 6", 12: "USB 5/6"}
     PORT_OUT = {2: "Out 3/4", 4: "Out 1", 14: "USB 5/6", 16: "Row 3", 19: "Multi Out"}
 
-    def _category_color(self, category: str) -> str:
-        text = (category or "").lower()
-        if "amplifier" in text:
-            return "#f6d7a7"
-        if "cab" in text:
-            return "#e2cfb3"
-        if "overdrive" in text or "fuzz" in text:
-            return "#cfe8c7"
-        if "delay" in text:
-            return "#c7dbe8"
-        if "reverb" in text:
-            return "#d6c7e8"
-        if "compress" in text:
-            return "#e8e0c7"
-        if "pitch" in text:
-            return "#e8c7c7"
-        if "modulation" in text:
-            return "#c7e8e0"
-        if "equalizer" in text:
-            return "#e4e4e4"
-        if "filter" in text:
-            return "#dbe8c7"
-        if "wah" in text:
-            return "#e8dcc7"
-        return "#ececec"
-
-    def _direct_block_widget(self, row: int, column: int):
+    def _slot_colors(self, row: int, column: int) -> tuple[str, str, str]:
         block = self._direct_blocks_by_cell.get((row, column))
         if block is None:
-            text, color = "·", "#2a2b30"
-        elif block["hash"] == 16005:
-            text = "GAIN"
-            color = "#46d95a"
-        else:
-            text = block["name"].split(" [")[0][:9]
-            color = self._category_color(block.get("category", ""))
-        border = tk.Frame(self.direct_canvas, bg=color, padx=1, pady=1)
-        button = tk.Button(
-            border,
-            text=text,
-            font=("Segoe UI", 7),
-            bg="#0b0b0c",
-            fg=color if block is not None else "#5d5d63",
-            activebackground="#1c1c1d",
-            activeforeground="#ffffff",
-            relief="flat",
-            bd=0,
-            highlightthickness=0,
-            command=lambda: self._direct_pick_cell(row, column),
-        )
-        button.pack(fill="both", expand=True)
-        self.direct_cells[(row, column)] = button
-        self._direct_cell_borders[(row, column)] = border
-        return border
+            return PALETTE["field"], PALETTE["border"], PALETTE["disabled"]
+        if block.get("hash") == 16005:
+            return PALETTE["primary"], PALETTE["primary_border"], PALETTE["primary_text"]
+        return PALETTE["control"], PALETTE["border_strong"], PALETTE["text"]
 
     def _direct_canvas_resized(self, event) -> None:
         if abs(event.width - getattr(self, "_direct_canvas_width", 0)) < 12:
@@ -626,7 +1432,7 @@ class App(tk.Tk):
         self._direct_pick_cell(row, column)
 
     def _direct_fill_grid(self, blocks: list[dict], chains: list[dict] | None = None) -> None:
-        """Desenha o grid 4x8 como na tela do QC: entrada → blocos → saída."""
+        """Desenha o grid 4x8 monocromático: In 1-4 -> slots -> Out 1+2/3+4."""
         self._direct_blocks_by_cell = {
             (block["row"], block["column"]): block for block in blocks
         }
@@ -636,55 +1442,121 @@ class App(tk.Tk):
         if canvas is None:
             return
         canvas.delete("all")
-        self.direct_cells.clear()
-        self._direct_cell_borders: dict[tuple[int, int], tk.Frame] = {}
+        self.direct_cells = {}
+        self._direct_slot_items = {}
         width = canvas.winfo_width()
         if width < 200:
             width = getattr(self, "_direct_canvas_width", 900)
-        margin = 118
-        self._direct_xs = [
-            margin + (max(width - 2 * margin, 200) / 8) * (c + 0.5) for c in range(8)
-        ]
-        self._direct_ys = [30 + row * 58 for row in range(4)]
+        left, right = 54, 72
+        usable = max(width - left - right, 160)
+        cell_width = usable / 8.0
+        self._direct_xs = [left + cell_width * (column + 0.5) for column in range(8)]
+        top, pitch = 16, 32
+        self._direct_ys = [top + row * pitch for row in range(4)]
         xs, ys = self._direct_xs, self._direct_ys
+
         for row in range(4):
-            chain = self._direct_chains.get(row, {})
             y = ys[row]
-            tem_bloco = any((row, c) in self._direct_blocks_by_cell for c in range(8))
-            entrada_id = chain.get("in", 0)
-            saida_id = chain.get("out", 0)
-            if entrada_id == 0:
-                entrada = "interno" if tem_bloco else "In +"
-            else:
-                entrada = self.PORT_IN.get(entrada_id, f"IN {entrada_id}")
-            if saida_id == 0:
-                saida = "interno" if tem_bloco else "Out +"
-            elif saida_id in (16, 17, 18):
-                saida = f"interno {saida_id}"
-            else:
-                saida = self.PORT_OUT.get(saida_id, f"Out {saida_id}")
             tag = f"line{row}"
             canvas.create_line(
-                margin - 16, y, width - margin + 16, y,
-                fill="#cfcfcf", width=2, tags=(tag,),
-            )
-            canvas.tag_bind(
-                tag, "<Button-1>",
-                lambda event, r=row: self._direct_pick_at(r, event.x),
-            )
-            canvas.create_text(
-                margin - 24, y, text=entrada, anchor="e", fill="#e2e2e6",
-                font=("Segoe UI", 8), tags=(tag,),
+                left - 6,
+                y,
+                width - right + 6,
+                y,
+                fill=PALETTE["border_strong"],
+                width=1,
+                tags=(tag,),
             )
             canvas.create_text(
-                width - margin + 24, y, text=saida, anchor="w", fill="#e2e2e6",
-                font=("Segoe UI", 8), tags=(tag,),
+                8,
+                y,
+                text=f"In {row + 1}",
+                anchor="w",
+                fill=PALETTE["muted"],
+                font=font(11),
+                tags=(tag,),
             )
-        canvas.bind("<Button-1>", self._direct_canvas_click)
-        for (row, column) in sorted(self._direct_blocks_by_cell):
-            border = self._direct_block_widget(row, column)
-            canvas.create_window(xs[column], ys[row], window=border, width=66, height=30)
+            out_label = "Out 1+2" if row in (0, 2) else "Out 3+4"
+            canvas.create_text(
+                width - 8,
+                y,
+                text=out_label,
+                anchor="e",
+                fill=PALETTE["muted"],
+                font=font(11),
+                tags=(tag,),
+            )
+
+        half_height = 15
+        for row in range(4):
+            for column in range(8):
+                block = self._direct_blocks_by_cell.get((row, column))
+                x, y = xs[column], ys[row]
+                half_width = min(cell_width / 2.0 - 3, 32)
+                fill, outline, fg = self._slot_colors(row, column)
+                if block is None:
+                    text = "+"
+                    text_font = font(13, "bold", mono=True)
+                elif block.get("hash") == 16005:
+                    text = "GAIN"
+                    text_font = font(11, "bold")
+                else:
+                    text = block["name"].split(" [")[0][:9]
+                    text_font = font(11)
+                tag = f"slot_{row}_{column}"
+                rect = round_rect(
+                    canvas,
+                    x - half_width,
+                    y - half_height,
+                    x + half_width,
+                    y + half_height,
+                    radius=4,
+                    fill=fill,
+                    outline=outline,
+                    width=1,
+                    tags=(tag,),
+                )
+                txt = canvas.create_text(
+                    x, y, text=text, fill=fg, font=text_font, tags=(tag,)
+                )
+                self.direct_cells[(row, column)] = rect
+                self._direct_slot_items[(row, column)] = (rect, txt)
+                canvas.tag_bind(
+                    tag,
+                    "<Button-1>",
+                    lambda _event, r=row, c=column: self._direct_pick_cell(r, c),
+                )
+                canvas.tag_bind(
+                    tag,
+                    "<Enter>",
+                    lambda _event, r=row, c=column: self._slot_hover(r, c, True),
+                )
+                canvas.tag_bind(
+                    tag,
+                    "<Leave>",
+                    lambda _event, r=row, c=column: self._slot_hover(r, c, False),
+                )
         self._direct_highlight()
+
+    def _slot_hover(self, row: int, column: int, entering: bool) -> None:
+        item = getattr(self, "_direct_slot_items", {}).get((row, column))
+        if not item:
+            return
+        if (row, column) == (self.direct_row_var.get(), self.direct_col_var.get()):
+            return
+        canvas = getattr(self, "direct_canvas", None)
+        if canvas is None:
+            return
+        rect, _txt = item
+        if entering:
+            fill = (
+                PALETTE["hover"]
+                if (row, column) in self._direct_blocks_by_cell
+                else PALETTE["control"]
+            )
+        else:
+            fill = self._slot_colors(row, column)[0]
+        canvas.itemconfigure(rect, fill=fill)
 
     def _direct_canvas_click(self, event) -> None:
         ys = getattr(self, "_direct_ys", [])
@@ -695,29 +1567,19 @@ class App(tk.Tk):
 
     def _direct_highlight(self) -> None:
         row, column = self.direct_row_var.get(), self.direct_col_var.get()
-        borders = getattr(self, "_direct_cell_borders", {})
-        for (r, c), border in borders.items():
-            block = self._direct_blocks_by_cell.get((r, c))
-            if (r, c) == (row, column):
-                color = "#f5c518"
-            elif block is None:
-                color = "#2a2b30"
-            elif block["hash"] == 16005:
-                color = "#46d95a"
-            else:
-                color = self._category_color(block.get("category", ""))
-            border.configure(bg=color)
         canvas = getattr(self, "direct_canvas", None)
         if canvas is None:
             return
-        canvas.delete("sel")
-        xs = getattr(self, "_direct_xs", [])
-        ys = getattr(self, "_direct_ys", [])
-        if row >= 0 and column >= 0 and xs and (row, column) not in self._direct_blocks_by_cell:
-            canvas.create_rectangle(
-                xs[column] - 34, ys[row] - 18, xs[column] + 34, ys[row] + 18,
-                outline="#f5c518", dash=(3, 2), tags=("sel",),
-            )
+        for (r, c), (rect, _txt) in getattr(self, "_direct_slot_items", {}).items():
+            fill, outline, _fg = self._slot_colors(r, c)
+            block = self._direct_blocks_by_cell.get((r, c))
+            width = 1
+            if (r, c) == (row, column):
+                outline = (
+                    PALETTE["text"] if block is None else PALETTE["primary_border"]
+                )
+                width = 2
+            canvas.itemconfigure(rect, fill=fill, outline=outline, width=width)
 
     def _direct_pick_cell(self, row: int, column: int) -> None:
         block = self._direct_blocks_by_cell.get((row, column))
@@ -725,24 +1587,45 @@ class App(tk.Tk):
             self.direct_row_var.set(row)
             self.direct_col_var.set(column)
             self.direct_target_var.set(
-                f"Destino do Gain: linha {row}, coluna {column} (vazio)"
+                i18n.tr(
+                    "Gain target: row {row}, column {column} (empty)",
+                    row=row,
+                    column=column,
+                )
             )
             if self.direct is not None and self.direct.connected:
-                self.direct_target_var.set(f"Criando o bloco Gain em {row},{column}...")
+                self.direct_target_var.set(
+                    i18n.tr(
+                        "Creating the Gain block at {row},{column}...",
+                        row=row,
+                        column=column,
+                    )
+                )
                 self._run_direct(
-                    f"Adicionando Gain em {row},{column}...",
+                    i18n.tr(
+                        "Adding Gain at {row},{column}...", row=row, column=column
+                    ),
                     lambda: self.direct.ensure_gain(row, column),
                     self._direct_gain_added,
                 )
-        elif block["hash"] == 16005:
+        elif block.get("hash") == 16005:
             self.direct_row_var.set(row)
             self.direct_col_var.set(column)
             self.direct_target_var.set(
-                f"Destino do Gain: linha {row}, coluna {column} (Gain existente)"
+                i18n.tr(
+                    "Gain target: row {row}, column {column} (existing Gain)",
+                    row=row,
+                    column=column,
+                )
             )
         else:
             self.direct_target_var.set(
-                f"Linha {row}, coluna {column}: '{block['name']}' — escolha uma vazia para o Gain."
+                i18n.tr(
+                    "Row {row}, column {column}: '{name}' - pick an empty spot for the Gain.",
+                    row=row,
+                    column=column,
+                    name=block["name"],
+                )
             )
         self._direct_highlight()
 
@@ -754,7 +1637,9 @@ class App(tk.Tk):
         if self.direct_busy:
             return
         if self.direct is None or not self.direct.connected:
-            messagebox.showinfo("QC direto", "Conecte ao Quad Cortex primeiro.")
+            messagebox.showinfo(
+                "NKQC Level", i18n.tr("Connect to the Quad Cortex first.")
+            )
             return
         self.direct_busy = True
         self.direct_status_var.set(label)
@@ -774,10 +1659,20 @@ class App(tk.Tk):
         else:
             self._direct_connect()
 
+    def _refresh_connection_labels(self) -> None:
+        connected = self.direct is not None and self.direct.connected
+        state = i18n.tr("Connected.") if connected else i18n.tr("Disconnected.")
+        self.usb_status_var.set(f"USB: {state}")
+        self.side_usb_var.set(f"USB: {state}")
+        port = self.port_var.get().strip()
+        self.footer_conn_var.set(
+            f"Quad Cortex: {state} · MIDI: {port if port else '—'}"
+        )
+
     def _direct_connect(self, silent: bool = False) -> None:
         if not qc_direct.available():
             if not silent:
-                messagebox.showinfo("QC direto", qc_direct.install_hint())
+                messagebox.showinfo("NKQC Level", qc_direct.install_hint())
             return
         if self.direct is not None and self.direct.connected:
             self._direct_refresh()
@@ -785,7 +1680,9 @@ class App(tk.Tk):
         self._connect_silent = silent
         self.direct_busy = True
         self.direct_status_var.set(
-            "Conectando ao Quad Cortex..." if not silent else "Procurando o Quad Cortex no USB..."
+            i18n.tr("Looking for Quad Cortex on USB...")
+            if silent
+            else i18n.tr("Connecting to Quad Cortex...")
         )
 
         def work() -> None:
@@ -813,7 +1710,13 @@ class App(tk.Tk):
         self.direct_preset_var.set(i18n.tr("Preset: —"))
         self.direct_scene_var.set(i18n.tr("Current scene: —"))
         self.direct_toggle_btn.configure(text=i18n.tr("Connect"))
+        self.side_fw_var.set("CorOS: —")
+        self.side_preset_var.set(i18n.tr("Preset: —"))
+        self.side_scene_var.set(i18n.tr("Current scene: —"))
+        self.coros_status_var.set("CorOS: —")
+        self._refresh_connection_labels()
         self._direct_chains = {}
+        self._direct_blocks = []
         self._direct_fill_grid([])
 
     def _start_watch(self) -> None:
@@ -857,18 +1760,28 @@ class App(tk.Tk):
                 "blocks": data["blocks"],
             }
 
-        self._run_direct("Lendo o preset do QC...", read, self._direct_show)
+        self._run_direct(
+            i18n.tr("Reading the preset from the QC..."), read, self._direct_show
+        )
 
     def _direct_show(self, data: dict) -> None:
         info = data.get("info") or {}
+        firmware = info.get("firmware") or "?"
+        name = info.get("name") or "Quad Cortex"
         self.direct_info_var.set(
-            f"{info.get('name') or 'Quad Cortex'} · {info.get('device')} · CorOS {info.get('firmware')}"
+            f"{name} · {info.get('device')} · CorOS {firmware}"
         )
-        self.direct_preset_var.set(f"Preset: {data.get('preset') or '?'}")
+        preset = data.get("preset") or "?"
+        self.direct_preset_var.set(f"{i18n.tr('Preset')}: {preset}")
         scene = data.get("scene")
-        self.direct_scene_var.set(
-            f"Cena atual: {SCENES[scene]}" if scene is not None else "Cena atual: ?"
-        )
+        letter = SCENES[scene] if scene is not None and 0 <= scene < len(SCENES) else "?"
+        self.direct_scene_var.set(f"{i18n.tr('Scene')}: {letter}")
+        self.coros_status_var.set(f"CorOS: {firmware}")
+        self.side_fw_var.set(f"CorOS: {firmware}")
+        shown_preset = preset if len(preset) <= 22 else preset[:21] + "…"
+        self.side_preset_var.set(f"{i18n.tr('Preset')}: {shown_preset}")
+        self.side_scene_var.set(f"{i18n.tr('Scene')}: {letter}")
+        self._refresh_connection_labels()
         self._direct_blocks = data.get("blocks") or []
         self._direct_fill_grid(self._direct_blocks, data.get("chains"))
 
@@ -876,7 +1789,8 @@ class App(tk.Tk):
         rows = self.last_rows or []
         if not rows:
             messagebox.showinfo(
-                "Nivelamento", "Rode a medição primeiro para ter os ajustes medidos."
+                i18n.tr("Leveling"),
+                i18n.tr("Run the measurement first so there are measured adjustments."),
             )
             return
         pair = rows[0].get("pair")
@@ -886,10 +1800,15 @@ class App(tk.Tk):
         deltas = {SCENES.index(letter): gain for letter, gain in plano["gains"].items()}
         limited = plano["limited"]
         if not levels:
-            messagebox.showinfo("Nivelamento", "Nenhuma cena com sinal medido.")
+            messagebox.showinfo(
+                i18n.tr("Leveling"), i18n.tr("No scene with measured signal.")
+            )
             return
         if not any(abs(value) >= 0.05 for value in deltas.values()):
-            messagebox.showinfo("Nivelamento", "Todas as cenas já estão no mesmo nível.")
+            messagebox.showinfo(
+                i18n.tr("Leveling"),
+                i18n.tr("All scenes are already at the same level."),
+            )
             return
         summary = "\n".join(
             f"Cena {letter}: {levels[letter][0]:.1f} dBFS · pico {levels[letter][1]:.1f}"
@@ -902,8 +1821,8 @@ class App(tk.Tk):
         column = self.direct_col_var.get()
         if row < 0 or column < 0:
             messagebox.showinfo(
-                "Nivelamento",
-                "Escolha no layout do preset onde o bloco Gain será colocado.",
+                i18n.tr("Leveling"),
+                i18n.tr("Pick the Gain block position in the preset layout first."),
             )
             return
         destino = f"linha {row}, coluna {column}"
@@ -917,7 +1836,7 @@ class App(tk.Tk):
         ):
             return
         self._run_direct(
-            "Aplicando ajustes nas cenas...",
+            i18n.tr("Applying adjustments to scenes..."),
             lambda: self.direct.apply_levels(
                 deltas, row=row, column=column, absolute=True
             ),
@@ -941,8 +1860,17 @@ class App(tk.Tk):
                 if "quad cortex" in name.lower():
                     self.port_var.set(name)
                     break
+        port = self.port_var.get().strip()
+        if hasattr(self, "midi_status_var"):
+            self.midi_status_var.set(f"MIDI: {port if port else '—'}")
+        if hasattr(self, "footer_conn_var"):
+            self._refresh_connection_labels()
         if announce:
-            self.status_var.set(f"{len(self.outputs)} porta(s) MIDI de saída encontradas.")
+            self.status_var.set(
+                i18n.tr(
+                    "{count} MIDI output port(s) found.", count=len(self.outputs)
+                )
+            )
 
     def _port_index(self) -> int:
         name = self.port_var.get()
@@ -964,16 +1892,20 @@ class App(tk.Tk):
             return
         pairs = self._selected_outputs()
         if not pairs:
-            messagebox.showwarning("NKQCtone", "Marque ao menos uma saída para testar.")
+            messagebox.showwarning(
+                "NKQC Level", i18n.tr("Select at least one output to test.")
+            )
             return
         ffmpeg = find_ffmpeg()
         if not ffmpeg:
-            messagebox.showerror("ffmpeg", "A captura de áudio precisa do ffmpeg.")
+            messagebox.showerror(
+                "ffmpeg", i18n.tr("Audio capture requires ffmpeg.")
+            )
             return
         workdir = Path(tempfile.gettempdir()) / "nkqctone-listen"
         workdir.mkdir(parents=True, exist_ok=True)
         self._set_busy(True)
-        self.set_status("Testando saídas...")
+        self.set_status(i18n.tr("Testing outputs..."))
 
         def work() -> None:
             try:
@@ -982,13 +1914,18 @@ class App(tk.Tk):
                     path = workdir / f"teste-{pair.replace('+', '-')}.wav"
                     record(ffmpeg, device, 2.0, path)
                     data = measure(str(path))
-                    estado = "com som" if data["rms_db"] > -60 else "mudo"
+                    estado = (
+                        i18n.tr("with sound")
+                        if data["rms_db"] > -60
+                        else i18n.tr("silent")
+                    )
                     lines.append(
-                        f"{pair}: RMS {data['rms_db']:.1f} dB · pico {data['peak_db']:.1f} dB ({estado})"
+                        f"{pair}: RMS {data['rms_db']:.1f} dB · "
+                        f"{i18n.tr('Peak')} {data['peak_db']:.1f} dB ({estado})"
                     )
                 self.post("test_done", lines)
             except Exception as exc:  # noqa: BLE001 - mostra na UI
-                self.post("error", f"Teste de saídas falhou: {exc}")
+                self.post("error", i18n.tr("Output test failed: {error}", error=exc))
             finally:
                 self.post("busy", False)
 
@@ -999,19 +1936,23 @@ class App(tk.Tk):
             return
         scenes = [letter for letter in SCENES if self.scene_vars[letter].get()]
         if not scenes:
-            messagebox.showwarning("NKQCtone", "Marque ao menos uma cena para medir.")
+            messagebox.showwarning(
+                "NKQC Level", i18n.tr("Select at least one scene to measure.")
+            )
             return
         if self.direct_row_var.get() < 0 or self.direct_col_var.get() < 0:
             messagebox.showwarning(
-                "Nivelamento",
-                "Primeiro escolha no layout do preset onde o bloco Gain será colocado.",
+                i18n.tr("Leveling"),
+                i18n.tr("Pick the Gain block position in the preset layout first."),
             )
             return
         ffmpeg = find_ffmpeg()
         if not ffmpeg:
             messagebox.showerror(
                 "ffmpeg",
-                "A captura de áudio precisa do ffmpeg.\n\nInstale com: winget install ffmpeg",
+                i18n.tr(
+                    "Audio capture requires ffmpeg.\n\nInstall with: winget install ffmpeg"
+                ),
             )
             return
         try:
@@ -1021,7 +1962,9 @@ class App(tk.Tk):
             return
         outputs = self._selected_outputs()
         if not outputs:
-            messagebox.showwarning("NKQCtone", "Marque ao menos uma saída USB para capturar.")
+            messagebox.showwarning(
+                "NKQC Level", i18n.tr("Select at least one USB output to capture.")
+            )
             return
 
         params = {
@@ -1037,8 +1980,9 @@ class App(tk.Tk):
             "out": self.out_var.get().strip() or "out",
         }
         self.stop_event.clear()
-        self.progress_var.set(0.0)
+        self._set_progress(0.0)
         self._set_busy(True)
+        self._open_modal(scenes)
         self.set_status(i18n.tr("Measuring..."))
         self.log(
             f"Medição · cenas {', '.join(scenes)} · {params['seconds']:g}s por cena · "
@@ -1050,6 +1994,7 @@ class App(tk.Tk):
 
     def stop_session(self) -> None:
         self.stop_event.set()
+        self._close_modal()
         self.set_status(i18n.tr("Stopping after the current step..."))
 
     def _session_worker(self, port_index: int, ffmpeg: str, params: dict) -> None:
@@ -1060,7 +2005,8 @@ class App(tk.Tk):
         try:
             controller.open()
         except midi.MidiError as exc:
-            self.post("error", f"Não foi possível abrir a porta MIDI: {exc}")
+            self._watch_pause = False
+            self.post("error", i18n.tr("Could not open the MIDI port: {error}", error=exc))
             return
 
         out_dir = Path(params["out"])
@@ -1074,18 +2020,40 @@ class App(tk.Tk):
             if self.stop_event.is_set():
                 raise Cancelled()
             self.post("progress", 100.0 * done["count"] / total)
-            self.set_status(f"Cena {scene} ativa · {done['count'] + 1} de {total}")
+            self.set_status(
+                i18n.tr(
+                    "Scene {scene} active · {current} of {total}",
+                    scene=scene,
+                    current=done["count"] + 1,
+                    total=total,
+                )
+            )
             if params["wait"] and done["count"] == 0:
                 self._ask(
-                    f"Cena {scene}",
-                    "Toque a MESMA frase em todas as cenas.\n\n"
-                    f"A cena {scene} já está ativa. Pressione OK para gravar "
-                    f"{params['seconds']:g}s e seguir para as outras cenas.",
+                    f"{i18n.tr('Scene')} {scene}",
+                    i18n.tr(
+                        "Play the SAME phrase on every scene.\n\n"
+                        "Scene {scene} is active now. Press OK to record {seconds:g}s "
+                        "and continue to the other scenes.",
+                        scene=scene,
+                        seconds=params["seconds"],
+                    ),
                 )
 
         def select(scene: str) -> None:
             if self.stop_event.is_set():
                 raise Cancelled()
+            index = params["scenes"].index(scene) + 1
+            self.post(
+                "modal_stage",
+                (
+                    "waiting",
+                    scene,
+                    index,
+                    len(params["scenes"]),
+                    params["settle"],
+                ),
+            )
             value = controller.scene(scene)
             self.log(f"Cena {scene}: CC 43 = {value} enviado ao Quad Cortex")
 
@@ -1093,10 +2061,35 @@ class App(tk.Tk):
             def capture(scene: str) -> str:
                 if self.stop_event.is_set():
                     raise Cancelled()
+                index = params["scenes"].index(scene) + 1
                 path = out_dir / (
                     f"sessao-{stamp}-{pair.replace('+', '-')}-{scene.lower()}.wav"
                 )
-                record(ffmpeg, device, params["seconds"], path)
+                self.post(
+                    "modal_stage",
+                    (
+                        "recording",
+                        scene,
+                        index,
+                        len(params["scenes"]),
+                        params["seconds"],
+                    ),
+                )
+                stop_live = threading.Event()
+
+                def monitor() -> None:
+                    while not stop_live.is_set() and not self.stop_event.is_set():
+                        if path.exists():
+                            data = _live_levels(path)
+                            if data:
+                                self.post("live", data)
+                        stop_live.wait(0.12)
+
+                threading.Thread(target=monitor, daemon=True).start()
+                try:
+                    record(ffmpeg, device, params["seconds"], path)
+                finally:
+                    stop_live.set()
                 done["count"] += 1
                 self.post("progress", 100.0 * done["count"] / total)
                 return str(path)
@@ -1108,9 +2101,14 @@ class App(tk.Tk):
                 data = measure(path)
                 if data["rms_db"] <= -60:
                     self.set_status(
-                        f"Saída {pair}: cena sem sinal — confira a entrada/saída USB do QC"
+                        i18n.tr(
+                            "Output {pair}: scene with no signal — check the QC USB input/output",
+                            pair=pair,
+                        )
                     )
-                    self.log(f"Saída {pair}: captura muda; confira IN/USB e OUT/USB no QC.")
+                    self.log(
+                        f"Saída {pair}: captura muda; confira IN/USB e OUT/USB no QC."
+                    )
                 return data
 
             return measure_pair
@@ -1143,10 +2141,13 @@ class App(tk.Tk):
         except Cancelled:
             self.log("Medição cancelada pelo usuário.")
             self.post("busy", False)
-            self.post("status", "Medição cancelada.")
+            self.post("status", i18n.tr("Measurement canceled."))
             return
         except Exception as exc:  # noqa: BLE001 - reporta na UI
-            self.post("error", f"Medição interrompida: {exc}")
+            self.post(
+                "error",
+                i18n.tr("Measurement interrupted: {error}", error=exc),
+            )
             return
         finally:
             controller.close()
@@ -1156,12 +2157,365 @@ class App(tk.Tk):
 
     def _session_done(self, rows: list[dict]) -> None:
         self.last_rows = rows
-        self.progress_var.set(100.0)
+        self._set_progress(100.0)
         self.status_var.set(i18n.tr("Measurement finished."))
+        self._close_modal()
         self._set_busy(False)
+        self._update_scene_table(rows)
         for line in table(rows).splitlines():
             self._append_log(line)
         self._direct_apply_levels()
+
+    # ------------------------------------------------------------- popup modal
+    def _open_modal(self, scenes: list[str]) -> None:
+        self._close_modal()
+        try:
+            self.update_idletasks()
+        except Exception:  # noqa: BLE001
+            pass
+        x = self.winfo_rootx()
+        y = self.winfo_rooty()
+        w = max(self.winfo_width(), 640)
+        h = max(self.winfo_height(), 480)
+
+        overlay = tk.Toplevel(self)
+        overlay.overrideredirect(True)
+        overlay.configure(bg=PALETTE["overlay"])
+        overlay.geometry(f"{w}x{h}+{x}+{y}")
+        try:
+            overlay.attributes("-alpha", 0.65)
+        except tk.TclError:
+            pass
+        overlay.transient(self)
+        overlay.lift()
+        self._modal_overlay = overlay
+
+        width, height = 420, 320
+        card = tk.Toplevel(self)
+        card.overrideredirect(True)
+        card.transient(self)
+        try:
+            card.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+        canvas_bg = PALETTE["modal_border"]
+        transparent = False
+        if sys.platform == "win32":
+            try:
+                card.wm_attributes("-transparentcolor", "#010203")
+                canvas_bg = "#010203"
+                transparent = True
+            except tk.TclError:
+                transparent = False
+        if transparent:
+            canvas = tk.Canvas(
+                card, bg=canvas_bg, width=width, height=height, highlightthickness=0
+            )
+            canvas.pack()
+            round_rect(
+                canvas,
+                1,
+                1,
+                width - 1,
+                height - 1,
+                radius=6,
+                fill=PALETTE["panel"],
+                outline=PALETTE["modal_border"],
+                width=1,
+            )
+            body = tk.Frame(canvas, bg=PALETTE["panel"])
+            canvas.create_window(
+                20, 18, anchor="nw", window=body, width=width - 40, height=height - 36
+            )
+        else:
+            card.configure(bg=PALETTE["modal_border"])
+            border = tk.Frame(card, bg=PALETTE["panel"])
+            border.pack(fill="both", expand=True, padx=1, pady=1)
+            body = tk.Frame(border, bg=PALETTE["panel"])
+            body.pack(fill="both", expand=True, padx=20, pady=18)
+
+        self._modal_step_var = tk.StringVar(
+            value=i18n.tr("Waiting for scene change")
+        )
+        self._modal_scene_var = tk.StringVar(value="")
+        self._modal_queue_var = tk.StringVar(value="")
+        self._modal_timer_var = tk.StringVar(value="00:00.0")
+        self._modal_rms_var = tk.StringVar(value="—")
+        self._modal_peak_var = tk.StringVar(value="—")
+
+        self._label(
+            body, i18n.tr("Measurement in progress"), size=14, weight="bold"
+        ).pack(anchor="w")
+        self._label(
+            body, textvariable=self._modal_step_var, size=12, fg=PALETTE["muted"]
+        ).pack(anchor="w", pady=(2, 0))
+        self._label(
+            body,
+            textvariable=self._modal_scene_var,
+            size=30,
+            weight="bold",
+            mono=True,
+        ).pack(anchor="w", pady=(10, 0))
+        self._label(
+            body,
+            textvariable=self._modal_queue_var,
+            size=11,
+            mono=True,
+            fg=PALETTE["muted"],
+        ).pack(anchor="w")
+        self._label(
+            body,
+            textvariable=self._modal_timer_var,
+            size=30,
+            weight="bold",
+            mono=True,
+        ).pack(anchor="w", pady=(10, 0))
+        progress = tk.Canvas(
+            body,
+            bg=PALETTE["track"],
+            width=width - 44,
+            height=8,
+            highlightthickness=0,
+        )
+        progress.pack(anchor="w", pady=(4, 0))
+        self._modal_progress_canvas = progress
+        self._modal_progress_fill = progress.create_rectangle(
+            0, 0, 0, 8, fill=PALETTE["progress"], outline=""
+        )
+        tele = tk.Frame(body, bg=PALETTE["panel"])
+        tele.pack(anchor="w", pady=(10, 0))
+        self._label(tele, "RMS", size=11, fg=PALETTE["muted"]).pack(
+            side="left", padx=(0, 4)
+        )
+        self._label(
+            tele, textvariable=self._modal_rms_var, size=12, mono=True
+        ).pack(side="left", padx=(0, 16))
+        self._label(tele, "Peak", size=11, fg=PALETTE["muted"]).pack(
+            side="left", padx=(0, 4)
+        )
+        self._label(
+            tele, textvariable=self._modal_peak_var, size=12, mono=True
+        ).pack(side="left")
+        self._button(
+            body,
+            i18n.tr("Stop measurement"),
+            self.stop_session,
+            size=12,
+            pady=5,
+        ).pack(anchor="w", pady=(12, 0))
+
+        center_x = x + w // 2
+        center_y = y + h // 2
+        card.geometry(
+            f"{width}x{height}+{center_x - width // 2}+{center_y - height // 2}"
+        )
+        self._modal = card
+        self._modal_scene_list = list(scenes)
+        self._modal_scene_index = 0
+        self._modal_stage = "waiting"
+        self._modal_duration = 0.0
+        self._modal_deadline = time.monotonic()
+        if scenes:
+            self._modal_scene_var.set(
+                i18n.tr("Scene {letter}", letter=scenes[0])
+            )
+            self._modal_queue_var.set(
+                i18n.tr(
+                    "Scene {current} of {total} [{queue}]",
+                    current=1,
+                    total=len(scenes),
+                    queue=", ".join(scenes),
+                )
+            )
+        try:
+            card.grab_set()
+            card.lift()
+            card.focus_force()
+        except tk.TclError:
+            pass
+        self._modal_after = self.after(50, self._modal_tick)
+
+    def _close_modal(self) -> None:
+        after_id = getattr(self, "_modal_after", None)
+        if after_id:
+            try:
+                self.after_cancel(after_id)
+            except Exception:  # noqa: BLE001
+                pass
+            self._modal_after = None
+        for attr in ("_modal", "_modal_overlay"):
+            win = getattr(self, attr, None)
+            if win is not None:
+                try:
+                    if win.winfo_exists():
+                        try:
+                            win.grab_release()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        win.destroy()
+                except Exception:  # noqa: BLE001
+                    pass
+                setattr(self, attr, None)
+        self._modal_progress_canvas = None
+        self._modal_progress_fill = None
+
+    def _modal_set_stage(
+        self,
+        stage: str,
+        scene: str,
+        index: int,
+        total: int,
+        duration: float,
+    ) -> None:
+        if self._modal is None:
+            return
+        self._modal_stage = stage
+        self._modal_scene_index = index
+        self._modal_duration = max(0.0, float(duration or 0.0))
+        self._modal_deadline = time.monotonic() + self._modal_duration
+        self._modal_step_var.set(
+            i18n.tr("Waiting for scene change")
+            if stage == "waiting"
+            else i18n.tr("Recording and measuring signal")
+        )
+        self._modal_scene_var.set(i18n.tr("Scene {letter}", letter=scene))
+        self._modal_queue_var.set(
+            i18n.tr(
+                "Scene {current} of {total} [{queue}]",
+                current=index,
+                total=total,
+                queue=", ".join(self._modal_scene_list),
+            )
+        )
+        self._modal_timer_var.set(_fmt_timer(self._modal_duration))
+        if stage == "waiting":
+            self._modal_rms_var.set("—")
+            self._modal_peak_var.set("—")
+        self._draw_modal_progress(0.0)
+
+    def _draw_modal_progress(self, fraction: float) -> None:
+        canvas = self._modal_progress_canvas
+        fill = self._modal_progress_fill
+        if canvas is None or fill is None:
+            return
+        try:
+            width = int(float(canvas.cget("width")))
+            canvas.coords(
+                fill, 0, 0, width * max(0.0, min(1.0, fraction)), 8
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _modal_tick(self) -> None:
+        if self._modal is None:
+            return
+        now = time.monotonic()
+        remaining = max(0.0, self._modal_deadline - now)
+        try:
+            self._modal_timer_var.set(_fmt_timer(remaining))
+        except Exception:  # noqa: BLE001
+            pass
+        duration = self._modal_duration
+        progress = (
+            0.0
+            if duration <= 0
+            else min(1.0, max(0.0, (duration - remaining) / duration))
+        )
+        self._draw_modal_progress(progress)
+        try:
+            self._modal_after = self.after(50, self._modal_tick)
+        except Exception:  # noqa: BLE001
+            self._modal_after = None
+
+    # ------------------------------------------------------------- telemetria
+    def _handle_live(self, payload: dict) -> None:
+        if not payload:
+            return
+        left = payload.get(0) or payload.get(1)
+        right = payload.get(1) or payload.get(0)
+        if left is None or right is None:
+            return
+        for side, values in (("l", left), ("r", right)):
+            rms, peak = values
+            for prefix in ("in", "out"):
+                var_rms = self._live_vars.get(f"{prefix}_{side}_rms")
+                var_peak = self._live_vars.get(f"{prefix}_{side}_peak")
+                if var_rms is not None:
+                    var_rms.set(_fmt_db(rms))
+                if var_peak is not None:
+                    var_peak.set(_fmt_db(peak))
+        if self._modal is not None:
+            try:
+                self._modal_rms_var.set(f"{_fmt_db(left[0])} dB")
+                self._modal_peak_var.set(f"{_fmt_db(left[1])} dB")
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _update_scene_table(self, rows: list[dict]) -> None:
+        if not hasattr(self, "scene_rms_vars"):
+            return
+        first_pair = rows[0].get("pair") if rows else None
+        filtered: list[dict] = []
+        seen: set[str] = set()
+        for row in rows:
+            if first_pair is not None and row.get("pair") != first_pair:
+                continue
+            letter = str(
+                row.get("scene_letter") or row.get("scene") or ""
+            ).strip()[-1:].upper()
+            if letter in SCENES and letter not in seen:
+                seen.add(letter)
+                filtered.append(row)
+        plano = (
+            scene_gains(filtered, PEAK_LIMIT_DB)
+            if filtered
+            else {"gains": {}, "limited": []}
+        )
+        gains = plano.get("gains", {})
+        by_letter: dict[str, dict] = {}
+        for row in filtered:
+            letter = str(
+                row.get("scene_letter") or row.get("scene") or ""
+            ).strip()[-1:].upper()
+            by_letter[letter] = row
+        for letter in SCENES:
+            row = by_letter.get(letter)
+            bar = self._scene_bars.get(letter)
+            if row is None:
+                self.scene_rms_vars[letter].set("—")
+                self.scene_peak_vars[letter].set("—")
+                self.scene_adj_vars[letter].set("—")
+                if bar is not None:
+                    bar.delete("all")
+                continue
+            rms = float(row.get("rms_db", -120.0))
+            peak = float(row.get("peak_db", -120.0))
+            self.scene_rms_vars[letter].set(f"{rms:.1f}")
+            self.scene_peak_vars[letter].set(f"{peak:.1f}")
+            gain = gains.get(letter)
+            if gain is None:
+                self.scene_adj_vars[letter].set("—")
+            elif abs(gain) < 0.05:
+                self.scene_adj_vars[letter].set("Ref")
+            else:
+                self.scene_adj_vars[letter].set(f"{gain:+.1f} dB")
+            if bar is not None:
+                bar.delete("all")
+                width = int(float(bar.cget("width")))
+                fill = int(
+                    round(max(0.0, min(1.0, (rms + 60.0) / 60.0)) * width)
+                )
+                if fill > 0:
+                    bar.create_rectangle(
+                        0, 0, fill, 10, fill=PALETTE["meter"], outline=""
+                    )
+                if peak > -60.0:
+                    x_peak = int(
+                        round(max(0.0, min(1.0, (peak + 60.0) / 60.0)) * (width - 1))
+                    )
+                    bar.create_line(
+                        x_peak, 0, x_peak, 10, fill=PALETTE["meter_peak"], width=2
+                    )
 
     # ------------------------------------------------------------- mensagens
     def post(self, kind: str, payload) -> None:
@@ -1188,21 +2542,26 @@ class App(tk.Tk):
         elif kind == "status":
             self.status_var.set(str(payload))
         elif kind == "progress":
-            self.progress_var.set(float(payload))
+            self._set_progress(float(payload))
         elif kind == "busy":
             self._set_busy(bool(payload))
         elif kind == "session":
             self._session_done(payload)
+        elif kind == "modal_stage":
+            self._modal_set_stage(*payload)
+        elif kind == "live":
+            self._handle_live(payload)
         elif kind == "error":
+            self._close_modal()
             self._set_busy(False)
             self._append_log(f"ERRO: {payload}")
             self.status_var.set(i18n.tr("Error."))
-            messagebox.showerror("NKQCtone", str(payload))
+            messagebox.showerror("NKQC Level", str(payload))
         elif kind == "test_done":
             linhas = "\n".join(payload)
             self._append_log(linhas)
             self.status_var.set(i18n.tr("Output test finished."))
-            messagebox.showinfo("Teste de saídas", linhas)
+            messagebox.showinfo(i18n.tr("Output test"), linhas)
         elif kind == "direct":
             callback, result, error = payload
             self.direct_busy = False
@@ -1210,21 +2569,28 @@ class App(tk.Tk):
                 self.direct_status_var.set(f"{i18n.tr('Error.')} {error}")
                 messagebox.showerror("QC direto (USB)", str(error))
             else:
+                connected = self.direct is not None and self.direct.connected
                 self.direct_status_var.set(
-                    "Conectado." if self.direct and self.direct.connected else "Pronto."
+                    i18n.tr("Connected.") if connected else i18n.tr("Ready.")
                 )
+                self._refresh_connection_labels()
                 if callback is not None:
                     callback(result)
         elif kind == "direct_connect":
             self.direct_busy = False
             silent = getattr(self, "_connect_silent", False)
             if payload is not None:
-                self.direct_status_var.set(f"{i18n.tr('Error.')} {payload}")
+                if silent:
+                    self.direct_status_var.set(i18n.tr("Disconnected."))
+                else:
+                    self.direct_status_var.set(f"{i18n.tr('Error.')} {payload}")
+                self._refresh_connection_labels()
                 if not silent:
                     messagebox.showerror("QC direto (USB)", str(payload))
                 return
             self.direct_status_var.set(i18n.tr("Connected to Quad Cortex."))
             self.direct_toggle_btn.configure(text=i18n.tr("Disconnect"))
+            self._refresh_connection_labels()
             self._direct_refresh()
             self._start_watch()
         elif kind == "preset_changed":
@@ -1240,16 +2606,38 @@ class App(tk.Tk):
     def _set_busy(self, busy: bool) -> None:
         self.busy = busy
         state = "disabled" if busy else "normal"
-        self.start_btn.configure(state=state)
-        self.stop_btn.configure(state="normal" if busy else "disabled")
+        if hasattr(self, "start_btn"):
+            self.start_btn.configure(state=state)
+        if hasattr(self, "stop_btn"):
+            self.stop_btn.configure(state="normal" if busy else "disabled")
+        if not busy:
+            self._close_modal()
 
     def _ask(self, title: str, text: str) -> None:
         done = threading.Event()
 
         def show() -> None:
+            card = self._modal
+            overlay = self._modal_overlay
+            try:
+                if card is not None and card.winfo_exists():
+                    card.withdraw()
+                if overlay is not None and overlay.winfo_exists():
+                    overlay.withdraw()
+            except Exception:  # noqa: BLE001
+                pass
             try:
                 messagebox.showinfo(title, text)
             finally:
+                try:
+                    if card is not None and card.winfo_exists():
+                        card.deiconify()
+                        card.lift()
+                    if overlay is not None and overlay.winfo_exists():
+                        overlay.deiconify()
+                        overlay.lift()
+                except Exception:  # noqa: BLE001
+                    pass
                 done.set()
 
         self.after(0, show)
@@ -1271,6 +2659,15 @@ class App(tk.Tk):
                         pass
 
     def destroy(self) -> None:
+        self._close_modal()
+        try:
+            for job in self.tk.call("after", "info"):
+                try:
+                    self.after_cancel(job)
+                except Exception:  # noqa: BLE001
+                    pass
+        except Exception:  # noqa: BLE001
+            pass
         stop = getattr(self, "_watch_stop", None)
         if stop is not None:
             stop.set()

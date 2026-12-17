@@ -43,6 +43,91 @@ class GuiSmokeTests(unittest.TestCase):
         finally:
             app.destroy()
 
+    def test_sidebar_menu_and_minimum_window_size(self):
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            self.assertIn("leveling", app._nav_items)
+            for key in ("preset_layout", "catalog", "capture", "midi", "sessions", "settings"):
+                self.assertIn(key, app._nav_items)
+            self.assertIn("File", app._menus)
+            self.assertIn("Help", app._menus)
+            self.assertEqual(app.minsize(), (1280, 760))
+        finally:
+            app.destroy()
+
+    def test_palette_is_monochrome(self):
+        from nkqctone import gui
+
+        for name, value in gui.PALETTE.items():
+            if value.startswith("#") and len(value) == 7:
+                red, green, blue = (
+                    int(value[1:3], 16),
+                    int(value[3:5], 16),
+                    int(value[5:7], 16),
+                )
+                self.assertTrue(
+                    red == green == blue,
+                    f"{name}={value} não é um tom de cinza",
+                )
+
+    def test_timer_format(self):
+        from nkqctone import gui
+
+        self.assertEqual(gui._fmt_timer(3.4), "00:03.4")
+        self.assertEqual(gui._fmt_timer(0.0), "00:00.0")
+        self.assertEqual(gui._fmt_timer(65.25), "01:05.2")
+
+    def test_modal_popup_and_live_telemetry(self):
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        from nkqctone import i18n
+
+        old = i18n._override
+        i18n._override = "en"
+        try:
+            app._open_modal(["A", "B", "C", "D"])
+            app.update()
+            self.assertIsNotNone(app._modal)
+            self.assertEqual(app._modal.winfo_width(), 420)
+            app._modal_set_stage("recording", "B", 2, 4, 3.0)
+            self.assertIn("B", app._modal_scene_var.get())
+            self.assertIn("[A, B, C, D]", app._modal_queue_var.get())
+            self.assertIn("2", app._modal_queue_var.get())
+            self.assertEqual(app._modal_timer_var.get(), "00:03.0")
+            app._handle_live({0: (-12.3, -3.2), 1: (-13.1, -4.0)})
+            self.assertEqual(app._live_vars["out_l_rms"].get(), "-12.3")
+            self.assertEqual(app._live_vars["in_r_peak"].get(), "-4.0")
+            self.assertEqual(app._modal_rms_var.get(), "-12.3 dB")
+            app._close_modal()
+            self.assertIsNone(app._modal)
+            self.assertIsNone(app._modal_overlay)
+        finally:
+            i18n._override = old
+            app.destroy()
+
+    def test_scene_table_shows_ref_and_gains(self):
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            rows = [
+                {"scene": "1+2 · A", "scene_letter": "A", "pair": "1+2", "rms_db": -18.0, "peak_db": -6.0},
+                {"scene": "1+2 · B", "scene_letter": "B", "pair": "1+2", "rms_db": -14.0, "peak_db": -2.0},
+                {"scene": "1+2 · C", "scene_letter": "C", "pair": "1+2", "rms_db": -22.0, "peak_db": -10.0},
+            ]
+            app._update_scene_table(rows)
+            self.assertEqual(app.scene_adj_vars["A"].get(), "Ref")
+            self.assertEqual(app.scene_adj_vars["B"].get(), "-4.0 dB")
+            self.assertEqual(app.scene_adj_vars["C"].get(), "+4.0 dB")
+            self.assertEqual(app.scene_rms_vars["A"].get(), "-18.0")
+            self.assertTrue(app._scene_bars["A"].find_all())
+            self.assertEqual(app.scene_rms_vars["D"].get(), "—")
+        finally:
+            app.destroy()
+
     def test_cleanup_removes_audio_but_keeps_other_files(self):
         import tempfile
         from pathlib import Path
