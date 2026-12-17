@@ -91,6 +91,12 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertEqual(gui._fmt_timer(0.0), "00:00.0")
         self.assertEqual(gui._fmt_timer(65.25), "01:05.2")
 
+    def test_taskbar_identity_constant(self):
+        from nkqctone import gui
+
+        self.assertEqual(gui.APP_USER_MODEL_ID, "nbrkoala.NKQCLevel")
+        self.assertIsInstance(gui.set_app_user_model_id(), bool)
+
     def test_modal_popup_and_live_telemetry(self):
         app, reason = _make_app()
         if app is None:

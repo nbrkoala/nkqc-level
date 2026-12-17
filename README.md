@@ -5,8 +5,9 @@ Nivelador de volume das cenas do **Quad Cortex** (Neural DSP), com medição do 
 ![NKQC Level](docs/screenshot.png)
 
 O app troca de cena por MIDI, grava a saída USB, mede RMS/pico e calcula o ajuste de cada cena
-tendo a cena mais alta como referência, com teto de pico em **−0,6 dBFS** e limite de **±12 dB**
-do bloco Gain. O ajuste é aplicado no bloco Gain escolhido no layout do preset, por cena.
+tendo a cena mais alta como referência, com teto de pico (true peak 4x entre amostras) em
+**−0,6 dBFS** e limite de **±12 dB** do bloco Gain. O ajuste é aplicado no bloco Gain escolhido
+no layout do preset, por cena.
 
 ## Requisitos
 
@@ -46,18 +47,14 @@ A integração usa o pacote [`qc-mcp`](https://github.com/lexasoft123/qc-mcp) (M
 protocolo do Cortex Control:
 
 ```bash
-pip install "git+https://github.com/lexasoft123/qc-mcp"
+pip install --upgrade "git+https://github.com/lexasoft123/qc-mcp"
 ```
 
-Com ele instalado, o app lê o preset ao vivo, cria/edita o bloco Gain e escreve os níveis por cena.
-
-**CorOS 4.2.0**: o repositório traz em `vendor/qc-mcp-4.2/` o descriptor do protocolo 4.2 e o ajuste necessário (o campo `midi_port` deixou de existir). Depois de instalar o `qc-mcp`, rode:
-
-```bash
-python scripts/apply_qc_mcp_patch.py
-```
-
-O script é idempotente - rode de novo se reinstalar o `qc-mcp`. O `vendor/qc-mcp-4.2/extract_descriptors_from_exe.py` regenera o descriptor a partir do executável do Quad Cortex Control quando sair outra versão do CorOS.
+É necessário o **qc-mcp 0.5.0 ou mais novo**, que já traz nativamente o suporte ao **CorOS 4.2.0**
+(descritores 4.0/4.1/4.2 e catálogo atualizado) — não é mais preciso aplicar patch local.
+Com ele instalado, o app lê o preset ao vivo, cria/edita o bloco Gain, escreve os níveis por cena,
+confirma a troca de cena via USB-HID durante a medição e só grava as cenas alteradas quando o
+parâmetro já está atribuído às cenas.
 
 ## Linha de comando
 
@@ -114,7 +111,8 @@ Os avisos completos de licença estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_N
 
 ## Limites
 
-- A medição usa RMS como aproximação de loudness; o teto de pico protege contra saturação.
+- A medição usa RMS como aproximação de loudness; o teto de pico usa true peak (sobreamostragem 4x
+  entre amostras) para proteger contra saturação.
 - O ajuste é relativo à cena mais alta do preset: se uma cena já estiver muito baixa, o ganho
   é limitado a +12 dB (e o app avisa que a cena ficou limitada).
 - O roteamento entre linhas usa a porta 16 (linha 1 → linha 3, confirmada na tela do QC); a

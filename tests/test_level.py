@@ -1,8 +1,13 @@
 """Testes do cálculo de ganho por cena."""
 
+import math
+import struct
+import tempfile
 import unittest
+import wave
+from pathlib import Path
 
-from nkqctone import level
+from nkqctone import audio, level
 
 
 class SceneGainsTests(unittest.TestCase):
@@ -73,6 +78,71 @@ class SceneGainsTests(unittest.TestCase):
         plano = level.scene_gains([{"scene": "A", "rms_db": -99.0, "peak_db": -90.0}])
         self.assertIsNone(plano["anchor"])
         self.assertEqual(plano["gains"], {})
+
+    def test_true_peak_ceiling_limits_positive_gain(self):
+        rows = [
+            {"scene_letter": "A", "rms_db": -10.0, "peak_db": -8.0, "true_peak_db": -8.0},
+            {"scene_letter": "B", "rms_db": -30.0, "peak_db": -3.0, "true_peak_db": -0.2},
+        ]
+        plano = level.scene_gains(rows, peak_limit=-0.6)
+        self.assertAlmostEqual(plano["gains"]["B"], -0.4)
+        self.assertIn("B", plano["limited"])
+
+
+class TruePeakTests(unittest.TestCase):
+    def test_true_peak_catches_inter_sample_peak(self):
+        # Seno a fs/4 com fase de 45 graus: as amostras ficam em ±0,3536, mas o
+        # pico real do sinal é 0,5 (entre as amostras).
+        samples = [
+            0.5 * math.sin(2 * math.pi * 0.25 * n + math.pi / 4) for n in range(4000)
+        ]
+        self.assertAlmostEqual(audio.peak(samples), 0.353553, places=3)
+        self.assertAlmostEqual(audio.true_peak(samples), 0.5, delta=0.03)
+        self.assertEqual(audio.true_peak([]), 0.0)
+
+    def test_measure_reports_true_peak(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "isp.wav"
+            rate = 44100
+            with wave.open(str(path), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(rate)
+                w.writeframes(
+                    b"".join(
+                        struct.pack(
+                            "<h",
+                            int(0.5 * 32767 * math.sin(2 * math.pi * 0.25 * n + math.pi / 4)),
+                        )
+                        for n in range(rate // 2)
+                    )
+                )
+            data = level.measure(str(path))
+        self.assertIn("true_peak_db", data)
+        self.assertIn("sample_peak_db", data)
+        self.assertGreaterEqual(data["true_peak_db"], data["sample_peak_db"])
+        self.assertAlmostEqual(data["sample_peak_db"], -9.03, delta=0.2)
+        self.assertAlmostEqual(data["true_peak_db"], -6.02, delta=0.4)
+        self.assertEqual(
+            data["peak_db"], max(data["sample_peak_db"], data["true_peak_db"])
+        )
+
+    def test_plan_ceiling_uses_true_peak(self):
+        rows = level.plan(
+            {
+                "A": {
+                    "rms_db": -20.0,
+                    "peak_db": -3.0,
+                    "true_peak_db": -0.2,
+                    "crest_db": 17.0,
+                    "file": "x.wav",
+                }
+            },
+            target_db=-2.0,
+        )
+        self.assertEqual(rows[0]["status"], "limitado pelo teto de pico")
+        self.assertLessEqual(rows[0]["final_peak_db"], -1.0 + 1e-6)
+        self.assertEqual(rows[0]["true_peak_db"], -0.2)
 
 
 if __name__ == "__main__":

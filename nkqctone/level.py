@@ -9,11 +9,16 @@ def measure(path: str) -> dict:
     samples, sample_rate = audio.read_wav(path)
     if not samples:
         raise ValueError(f"{path}: WAV vazio")
+    sample_peak_db = audio.dbfs(audio.peak(samples))
+    true_peak_db = audio.dbfs(audio.true_peak(samples))
     return {
         "file": str(path),
         "seconds": round(len(samples) / sample_rate, 2),
         "rms_db": audio.dbfs(audio.rms(samples)),
-        "peak_db": audio.dbfs(audio.peak(samples)),
+        # Teto de segurança pelo true peak (entre amostras), que é >= pico amostrado.
+        "peak_db": max(sample_peak_db, true_peak_db),
+        "sample_peak_db": sample_peak_db,
+        "true_peak_db": true_peak_db,
         "crest_db": audio.crest_db(samples),
     }
 
@@ -48,7 +53,8 @@ def scene_gains(
     todas até a mais alta; "quietest" desce todas até a mais baixa.
 
     Os ganhos ficam entre -`max_gain` e +`max_gain` (limite do bloco Gain) e
-    nunca sobem o pico acima de `peak_limit`.
+    nunca sobem o pico (ou o true peak, quando a linha traz `true_peak_db`)
+    acima de `peak_limit`.
     """
     levels: dict[str, tuple[float, float]] = {}
     for row in rows:
@@ -56,7 +62,10 @@ def scene_gains(
         if letter not in "ABCDEFGH" or letter in levels:
             continue
         rms = float(row.get("rms_db") or -120.0)
-        peak = float(row.get("peak_db") or -120.0)
+        peak = max(
+            float(row.get("peak_db") or -120.0),
+            float(row.get("true_peak_db") or -120.0),
+        )
         if rms > -60.0:
             levels[letter] = (rms, peak)
     if not levels:
@@ -108,16 +117,17 @@ def plan(
     rows = []
     for scene, m in measures.items():
         desired = target_db if target_db is not None else (anchor if anchor is not None else -18.0)
+        peak = max(float(m["peak_db"]), float(m.get("true_peak_db", m["peak_db"])))
         if m["rms_db"] <= -60.0:
             rows.append(
                 {
                     "scene": scene,
                     "rms_db": round(m["rms_db"], 1),
-                    "peak_db": round(m["peak_db"], 1),
+                    "peak_db": round(peak, 1),
                     "crest_db": round(m.get("crest_db", 0.0), 1),
                     "target_db": round(desired, 1),
                     "delta_db": 0.0,
-                    "final_peak_db": round(m["peak_db"], 1),
+                    "final_peak_db": round(peak, 1),
                     "status": "sem sinal (grave novamente)",
                     "file": m["file"],
                 }
@@ -125,21 +135,22 @@ def plan(
             continue
         delta = desired - m["rms_db"]
         status = "ok"
-        max_delta = ceiling - m["peak_db"]
+        max_delta = ceiling - peak
         if delta > max_delta:
             delta = max_delta
             status = "limitado pelo teto de pico"
-        rows.append(
-            {
-                "scene": scene,
-                "rms_db": round(m["rms_db"], 1),
-                "peak_db": round(m["peak_db"], 1),
-                "crest_db": round(m.get("crest_db", 0.0), 1),
-                "target_db": round(desired, 1),
-                "delta_db": round(delta, 1),
-                "final_peak_db": round(m["peak_db"] + delta, 1),
-                "status": status,
-                "file": m["file"],
-            }
-        )
+        row = {
+            "scene": scene,
+            "rms_db": round(m["rms_db"], 1),
+            "peak_db": round(peak, 1),
+            "crest_db": round(m.get("crest_db", 0.0), 1),
+            "target_db": round(desired, 1),
+            "delta_db": round(delta, 1),
+            "final_peak_db": round(peak + delta, 1),
+            "status": status,
+            "file": m["file"],
+        }
+        if "true_peak_db" in m:
+            row["true_peak_db"] = round(float(m["true_peak_db"]), 1)
+        rows.append(row)
     return rows

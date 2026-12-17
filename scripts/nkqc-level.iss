@@ -3,7 +3,8 @@
 ; Depois compile:           iscc scripts\nkqc-level.iss
 
 #define MyAppName "NKQC Level"
-#define MyAppVersion "1.8.1"
+#define MyAppVersion "1.8.2"
+#define MyAppUserModelId "nbrkoala.NKQCLevel"
 #define MyAppPublisher "Neuber Koala"
 #define MyAppURL "https://github.com/nbrkoala/nkqc-level"
 #define MyAppExeName "NKQC Level.exe"
@@ -42,8 +43,8 @@ Source: "..\dist\NKQC Level\*"; DestDir: "{app}"; Flags: ignoreversion recursesu
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppUserModelId}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; AppUserModelID: "{#MyAppUserModelId}"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

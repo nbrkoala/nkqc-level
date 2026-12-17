@@ -226,6 +226,154 @@ class DirectTests(unittest.TestCase):
         with self.assertRaises(qc_direct.DirectError):
             qc_direct.DirectQC().apply_levels({0: 1.0})
 
+    def test_qc_mcp_version_requirement(self):
+        self.assertEqual(qc_direct.MIN_QC_MCP_VERSION, "0.5.0")
+        self.assertIn("0.5.0", qc_direct.install_hint())
+        self.assertEqual(qc_direct._parse_version("0.5.0"), (0, 5, 0))
+        self.assertGreaterEqual(
+            qc_direct._parse_version("0.5.0"),
+            qc_direct._parse_version(qc_direct.MIN_QC_MCP_VERSION),
+        )
+        self.assertLess(
+            qc_direct._parse_version("0.4.0"),
+            qc_direct._parse_version(qc_direct.MIN_QC_MCP_VERSION),
+        )
+        self.assertIsInstance(qc_direct.available(), bool)
+
+    def test_setlist_position_handles_pointer_variants(self):
+        class PointerQC:
+            def __init__(self, value):
+                self.value = value
+
+            def get_setlist_position(self):
+                return self.value
+
+        session = qc_direct.DirectQC()
+        for value, expected in (
+            (None, ""),
+            ({}, ""),
+            ({"folder_key": "My Presets", "position": 3}, "My Presets/3"),
+            ({"downloads_key": "abc"}, "downloads/abc"),
+            ({"plugin_key": "k"}, "plugin/k"),
+        ):
+            session._qc = PointerQC(value)
+            self.assertEqual(session.setlist_position(), expected)
+
+    def test_wait_scene_uses_await_scene(self):
+        class AwaitQC:
+            def __init__(self, result):
+                self.result = result
+                self.calls = []
+
+            def _await_scene(self, index, timeout_s=4.0):
+                self.calls.append((index, timeout_s))
+                return self.result
+
+        session = qc_direct.DirectQC()
+        qc = AwaitQC(True)
+        session._qc = qc
+        self.assertTrue(session.wait_scene(3, timeout=1.5))
+        self.assertEqual(qc.calls, [(3, 1.5)])
+        session._qc = AwaitQC(False)
+        self.assertFalse(session.wait_scene(2, timeout=1.5))
+
+    def test_wait_scene_polls_current_scene_without_await(self):
+        class SceneState:
+            def __init__(self, scene):
+                self.selected_scene = scene
+
+            def HasField(self, name):
+                return name == "selected_scene"
+
+        class PollQC:
+            def __init__(self, scenes):
+                self.scenes = iter(scenes)
+
+            def read_state(self, command, strict=False):
+                return SceneState(next(self.scenes))
+
+        session = qc_direct.DirectQC()
+        session._qc = PollQC([0, 2, 2])
+        self.assertTrue(session.wait_scene(2, timeout=1.0))
+        session._qc = PollQC([0, 0, 0, 0])
+        self.assertFalse(session.wait_scene(5, timeout=0.12))
+
+    def test_apply_levels_updates_only_changed_scenes_when_assigned(self):
+        from unittest import mock
+
+        from qc_mcp import autolevel, catalog
+
+        class ApplyQC(FakeQC):
+            def __init__(self):
+                super().__init__()
+                self.assigned = []
+                self.assign_calls = []
+
+            def get_setlist_position(self):
+                return {"folder_key": "My Presets", "position": 1}
+
+            def set_param_scenes(self, row, column, param_index, values, expected=None):
+                self.scene_params.append((row, column, param_index, list(values), expected))
+
+            def set_assigned_param_scenes(self, row, column, param_index, changes, expected=None):
+                self.assigned.append((row, column, param_index, dict(changes), expected))
+
+            def assign_param_to_scenes(self, row, column, param_index, **kwargs):
+                self.assign_calls.append((row, column, param_index))
+
+        unity = catalog.to_norm(autolevel.GAIN_HASH, autolevel.GAIN_LEVEL, 0.0)
+        target = catalog.to_norm(autolevel.GAIN_HASH, autolevel.GAIN_LEVEL, 3.0)
+        values = [unity] * 8
+        new_values = [target] + [unity] * 7
+        session = qc_direct.DirectQC()
+        qc = ApplyQC()
+        session._qc = qc
+        session.ensure_gain = lambda row, column: f"Gain em {row},{column}"
+        with mock.patch.object(
+            autolevel, "_trim_values", side_effect=[(True, values), (True, new_values)]
+        ), mock.patch.object(qc_direct.time, "sleep", lambda *_: None):
+            lines = session.apply_levels({0: 3.0}, row=0, column=2, absolute=True)
+        self.assertEqual(len(qc.assigned), 1)
+        row, col, idx, changes, expected = qc.assigned[0]
+        self.assertEqual((row, col, idx), (0, 2, autolevel.GAIN_LEVEL))
+        self.assertEqual(list(changes), [0])
+        self.assertAlmostEqual(changes[0], target, places=6)
+        self.assertEqual(expected, {"folder_key": "My Presets", "position": 1})
+        self.assertEqual(qc.scene_params, [])
+        self.assertIn("confirmada", lines[-2])
+
+    def test_apply_levels_assigns_when_shared(self):
+        from unittest import mock
+
+        from qc_mcp import autolevel, catalog
+
+        class ApplyQC(FakeQC):
+            def get_setlist_position(self):
+                return {"folder_key": "My Presets", "position": 1}
+
+            def set_param_scenes(self, row, column, param_index, values, expected=None):
+                self.scene_params.append((row, column, param_index, list(values), expected))
+
+        unity = catalog.to_norm(autolevel.GAIN_HASH, autolevel.GAIN_LEVEL, 0.0)
+        target = catalog.to_norm(autolevel.GAIN_HASH, autolevel.GAIN_LEVEL, 3.0)
+        new_values = [target] + [unity] * 7
+        session = qc_direct.DirectQC()
+        qc = ApplyQC()
+        session._qc = qc
+        session.ensure_gain = lambda row, column: f"Gain em {row},{column}"
+        with mock.patch.object(
+            autolevel,
+            "_trim_values",
+            side_effect=[(False, [unity] * 8), (True, new_values)],
+        ), mock.patch.object(qc_direct.time, "sleep", lambda *_: None):
+            lines = session.apply_levels({0: 3.0}, row=0, column=2, absolute=True)
+        self.assertEqual(len(qc.scene_params), 1)
+        row, col, idx, values, expected = qc.scene_params[0]
+        self.assertEqual((row, col, idx), (0, 2, autolevel.GAIN_LEVEL))
+        self.assertEqual(values, new_values)
+        self.assertEqual(expected, {"folder_key": "My Presets", "position": 1})
+        self.assertIn("confirmada", lines[-2])
+
     def test_close_without_connection_is_safe(self):
         qc_direct.DirectQC().close()
 

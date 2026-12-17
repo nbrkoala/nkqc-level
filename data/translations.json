@@ -116,7 +116,8 @@
     "silent": "mudo",
     "with sound": "com som",
     "{count} MIDI output port(s) found.": "{count} porta(s) MIDI de saída encontradas.",
-    "{section}: available in the Leveling workspace.": "{section}: disponível na área de Nivelamento."
+    "{section}: available in the Leveling workspace.": "{section}: disponível na área de Nivelamento.",
+    "Scene {letter} change was not confirmed by the Quad Cortex.": "A troca para a cena {letter} não foi confirmada pelo Quad Cortex."
   },
   "es": {
     "Connect": "Conectar",
@@ -229,6 +230,7 @@
     "silent": "silencio",
     "with sound": "con sonido",
     "{count} MIDI output port(s) found.": "Se encontraron {count} puerto(s) MIDI de salida.",
-    "{section}: available in the Leveling workspace.": "{section}: disponible en el área de Nivelado."
+    "{section}: available in the Leveling workspace.": "{section}: disponible en el área de Nivelado.",
+    "Scene {letter} change was not confirmed by the Quad Cortex.": "El Quad Cortex no confirmó el cambio a la escena {letter}."
   }
 }

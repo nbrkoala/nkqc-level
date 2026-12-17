@@ -181,12 +181,35 @@ def windows_dark_mode() -> bool:
         return False
 
 
+APP_USER_MODEL_ID = "nbrkoala.NKQCLevel"
+
+
+def set_app_user_model_id(app_id: str = APP_USER_MODEL_ID) -> bool:
+    """Registra o processo como app próprio na barra de tarefas do Windows.
+
+    Sem isso o Windows agrupa a janela sob o Python/atalho genérico e a barra
+    de tarefas ignora o ícone da janela. Deve ser chamado antes de criar o Tk.
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        funcao = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+        funcao.argtypes = [ctypes.c_wchar_p]
+        funcao.restype = ctypes.c_long
+        return int(funcao(ctypes.c_wchar_p(str(app_id)))) == 0
+    except Exception:  # noqa: BLE001 - sem shell32: segue com o ícone da janela
+        return False
+
+
 class Cancelled(Exception):
     """Sessão interrompida pelo usuário."""
 
 
 class App(tk.Tk):
     def __init__(self) -> None:
+        set_app_user_model_id()
         super().__init__()
         self.title(f"NKQC Level {__version__}")
         self.geometry("1280x760")
@@ -242,15 +265,17 @@ class App(tk.Tk):
 
     # ---------------------------------------------------------------- helpers
     def _apply_icon(self) -> None:
-        """Aplica o ícone oficial (assets/icon.ico no Windows, icon.png nos demais)."""
+        """Aplica o ícone oficial: ICO no Windows (janela + barra de tarefas), PNG nos demais."""
         assets = ROOT / "assets"
-        ico = assets / "icon.ico"
+        if sys.platform == "win32":
+            ico = assets / "icon.ico"
+            if ico.exists():
+                try:
+                    self.iconbitmap(default=str(ico))
+                except tk.TclError:
+                    pass
+            return
         png = assets / "icon.png"
-        if sys.platform == "win32" and ico.exists():
-            try:
-                self.iconbitmap(default=str(ico))
-            except tk.TclError:
-                pass
         if png.exists():
             try:
                 self._icon_image = tk.PhotoImage(file=str(png))
@@ -2074,6 +2099,16 @@ class App(tk.Tk):
             )
             value = controller.scene(scene)
             self.log(f"Cena {scene}: CC 43 = {value} enviado ao Quad Cortex")
+            direct = self.direct
+            if direct is not None and direct.connected:
+                if not direct.wait_scene(SCENES.index(scene), timeout=3.0):
+                    raise RuntimeError(
+                        i18n.tr(
+                            "Scene {letter} change was not confirmed by the Quad Cortex.",
+                            letter=scene,
+                        )
+                    )
+                self.log(f"Cena {scene}: troca confirmada via USB-HID")
 
         def capture_for(device: str, pair: str):
             def capture(scene: str) -> str:

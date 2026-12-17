@@ -10,10 +10,15 @@ O QC é aberto em modo compartilhado (não toma o aparelho do Cortex Control).
 
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
+import re
 import time
 from pathlib import Path
 
+MIN_QC_MCP_VERSION = "0.5.0"
+_QC_MCP_VERSION: str | None = None
+_QC_MCP_CHECKED = False
 _FACTORY_NAMES: set[str] | None = None
 
 
@@ -32,17 +37,45 @@ class DirectError(RuntimeError):
     """Falha no controle direto do QC (sem qc-mcp, sem USB, escrita recusada)."""
 
 
+def _parse_version(text: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for piece in str(text).split("."):
+        match = re.match(r"\d+", piece)
+        if not match:
+            break
+        parts.append(int(match.group(0)))
+    return tuple(parts) or (0,)
+
+
+def version() -> str | None:
+    """Versão instalada do qc-mcp (None se o pacote não estiver disponível)."""
+    global _QC_MCP_VERSION, _QC_MCP_CHECKED
+    if not _QC_MCP_CHECKED:
+        _QC_MCP_CHECKED = True
+        try:
+            if importlib.util.find_spec("qc_mcp") is not None:
+                try:
+                    _QC_MCP_VERSION = importlib.metadata.version("qc-mcp")
+                except importlib.metadata.PackageNotFoundError:
+                    # Executável congelado (sem dist-info): o pacote está embutido
+                    # e o build só aceita qc-mcp >= MIN_QC_MCP_VERSION.
+                    _QC_MCP_VERSION = MIN_QC_MCP_VERSION
+        except (ImportError, ValueError):
+            _QC_MCP_VERSION = None
+    return _QC_MCP_VERSION
+
+
 def available() -> bool:
-    try:
-        return importlib.util.find_spec("qc_mcp") is not None
-    except (ImportError, ValueError):
+    current = version()
+    if current is None:
         return False
+    return _parse_version(current) >= _parse_version(MIN_QC_MCP_VERSION)
 
 
 def install_hint() -> str:
     return (
-        "Para controle direto instale o qc-mcp: "
-        "pip install \"git+https://github.com/lexasoft123/qc-mcp\""
+        f"Para controle direto instale o qc-mcp {MIN_QC_MCP_VERSION} ou mais novo: "
+        "pip install --upgrade \"git+https://github.com/lexasoft123/qc-mcp\""
     )
 
 
@@ -85,6 +118,8 @@ class DirectQC:
             "firmware": qc.firmware or "?",
             "device": qc.device_type or "QC",
             "name": qc.custom_name or "",
+            "device_id": getattr(qc, "device_id", None) or "",
+            "qc_mcp": version() or "?",
         }
 
     def preset_name(self) -> str:
@@ -195,6 +230,30 @@ class DirectQC:
     def set_scene(self, index: int) -> None:
         self._require().confirm_scene(max(0, min(7, int(index))))
 
+    def wait_scene(self, index: int, timeout: float = 3.0) -> bool:
+        """Confirma via USB-HID que a cena `index` ficou ativa no QC.
+
+        Usado depois do CC 43 (MIDI) para não gravar a cena errada se o aparelho
+        ainda não trocou. Usa o `_await_scene` do qc-mcp quando disponível.
+        """
+        qc = self._require()
+        index = max(0, min(7, int(index)))
+        await_scene = getattr(qc, "_await_scene", None)
+        if callable(await_scene):
+            try:
+                return bool(await_scene(index, timeout_s=timeout))
+            except TypeError:
+                return bool(await_scene(index, timeout))
+        deadline = time.monotonic() + max(0.1, float(timeout))
+        while time.monotonic() < deadline:
+            try:
+                if self.current_scene() == index:
+                    return True
+            except Exception:  # noqa: BLE001 - leitura pode falhar no meio da troca
+                pass
+            time.sleep(0.05)
+        return False
+
     def set_block_param(self, row: int, column: int, block_hash: int, index: int, value) -> float:
         """Escreve um parâmetro (na cena atual) usando o valor de tela."""
         from qc_mcp import catalog
@@ -227,6 +286,12 @@ class DirectQC:
     def setlist_position(self) -> str:
         """Identifica o preset carregado (pasta/posição) para detectar troca."""
         data = self._require().get_setlist_position()
+        if not data:
+            return ""
+        if data.get("downloads_key"):
+            return f"downloads/{data['downloads_key']}"
+        if data.get("plugin_key"):
+            return f"plugin/{data['plugin_key']}"
         return f"{data.get('folder_key', '')}/{data.get('position', '')}"
 
     # ------------------------------------------------------------- montagem
@@ -610,6 +675,13 @@ class DirectQC:
         deltas = {int(k): float(v) for k, v in deltas.items() if abs(float(v)) >= 0.05}
         if not deltas:
             raise DirectError("nenhum ajuste para aplicar")
+        if any(not 0 <= scene <= 7 for scene in deltas):
+            raise DirectError("cena inválida: use índices de 0 a 7 (A–H)")
+        expected = None
+        try:
+            expected = qc.get_setlist_position()
+        except Exception:  # noqa: BLE001 - confirma o preset quando o QC informa
+            expected = None
         if row is None or column is None:
             _input_row, row = autolevel.measurement_rows(qc)
             column, added = autolevel.ensure_gain_block(qc, row)
@@ -620,7 +692,7 @@ class DirectQC:
         else:
             row, column = int(row), int(column)
             lines = [self.ensure_gain(row, column)]
-        _varying, values = autolevel._trim_values(qc, row, column)
+        varying, values = autolevel._trim_values(qc, row, column)
         values = list(values)[:8] + [0.5] * (8 - len(values))
         new_values = list(values)
         for scene, delta in sorted(deltas.items()):
@@ -639,19 +711,34 @@ class DirectQC:
             lines.append(
                 f"Cena {'ABCDEFGH'[scene]}: {before:+.1f} dB → {after:+.1f} dB"
             )
-        qc.set_param_scenes(row, column, autolevel.GAIN_LEVEL, new_values)
+        changes = {
+            scene: new_values[scene]
+            for scene in sorted(deltas)
+            if abs(float(new_values[scene]) - float(values[scene])) > 1e-9
+        }
+        if varying and changes and hasattr(qc, "set_assigned_param_scenes"):
+            # Já atribuído às cenas: grava só as cenas alteradas (menos trocas).
+            qc.set_assigned_param_scenes(
+                row, column, autolevel.GAIN_LEVEL, changes, expected=expected
+            )
+        elif changes or not varying:
+            qc.set_param_scenes(
+                row, column, autolevel.GAIN_LEVEL, new_values, expected=expected
+            )
         # Confere a leitura por cena: garante que o parâmetro ficou atribuído às cenas.
         time.sleep(0.2)
-        varying, check = autolevel._trim_values(qc, row, column)
+        _varying, check = autolevel._trim_values(qc, row, column)
         ok = len(check) >= 8 and all(
             abs(float(a) - float(b)) < 0.01 for a, b in zip(check[:8], new_values)
         )
         if not ok:
             qc.assign_param_to_scenes(row, column, autolevel.GAIN_LEVEL)
             time.sleep(0.05)
-            qc.set_param_scenes(row, column, autolevel.GAIN_LEVEL, new_values)
+            qc.set_param_scenes(
+                row, column, autolevel.GAIN_LEVEL, new_values, expected=expected
+            )
             time.sleep(0.2)
-            varying, check = autolevel._trim_values(qc, row, column)
+            _varying, check = autolevel._trim_values(qc, row, column)
             ok = len(check) >= 8 and all(
                 abs(float(a) - float(b)) < 0.01 for a, b in zip(check[:8], new_values)
             )

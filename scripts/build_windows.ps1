@@ -6,6 +6,11 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 Write-Host "1/3 - Gerando o executável (PyInstaller)..."
 # Os descritores do qc-mcp são dados do pacote: sem eles o exe cai no
 # fallback 'extract_protos' e não conecta no Quad Cortex.
+# O qc-mcp 0.5.0+ traz nativamente o suporte ao CorOS 4.2 (descritores 4.0/4.1/4.2).
+python -c "import sys, pathlib, importlib.metadata as m, qc_mcp; v = m.version('qc-mcp'); p = pathlib.Path(qc_mcp.__file__).parent; ok = tuple(int(x) for x in v.split('.')[:3]) >= (0, 5, 0) and (p / 'descriptors' / 'qc_descriptors-4.2.pb').is_file(); print(v, p); sys.exit(0 if ok else 1)"
+if ($LASTEXITCODE -ne 0) {
+    throw "Instale o qc-mcp 0.5.0 ou mais novo: python -m pip install --upgrade 'git+https://github.com/lexasoft123/qc-mcp'"
+}
 $qc = (python -c "import qc_mcp, pathlib; print(pathlib.Path(qc_mcp.__file__).parent)").Trim()
 Write-Host "      qc-mcp em $qc"
 python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
@@ -14,6 +19,7 @@ python -m PyInstaller --noconfirm --clean --windowed --name "NKQC Level" `
     --add-data "assets;assets" `
     --add-data "$qc\descriptors;qc_mcp\descriptors" `
     --add-data "$qc\ModelRepo.xml;qc_mcp" `
+    --add-data "$qc\ModelRepo-4.1.xml;qc_mcp" `
     NKQCLevel.pyw
 
 $iscc = $null

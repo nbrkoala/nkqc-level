@@ -8,6 +8,7 @@ O NKQC Level usa/embala os componentes abaixo. Os avisos de licença deles ficam
 - Autor: lexasoft123 e contribuidores
 - Licença: MIT
 - Uso neste app: controle do Quad Cortex por USB-HID (ler/editar preset, cenas, blocos e parâmetros).
+- Versão mínima: qc-mcp 0.5.0 (suporte nativo ao CorOS 4.2).
 
 ```
 MIT License

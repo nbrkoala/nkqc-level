@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import math
+import operator
 import struct
 from pathlib import Path
 
 BANDS = (80, 160, 320, 640, 1280, 2560, 5120)
+TRUE_PEAK_OVERSAMPLE = 4
+_TRUE_PEAK_TAPS = 12
+_TRUE_PEAK_PHASES: tuple[tuple[float, ...], ...] | None = None
+_TRUE_PEAK_BOUND = 1.0
 
 
 def read_wav(path: str | Path, max_seconds: float | None = None) -> tuple[list[float], int]:
@@ -198,6 +203,67 @@ def rms(samples: list[float]) -> float:
 
 def peak(samples: list[float]) -> float:
     return max((abs(x) for x in samples), default=0.0)
+
+
+def _true_peak_phases() -> tuple[tuple[float, ...], ...]:
+    """Fases do filtro FIR de sobreamostragem 4x (janela Hann, 12 taps/fase)."""
+    global _TRUE_PEAK_PHASES, _TRUE_PEAK_BOUND
+    if _TRUE_PEAK_PHASES is None:
+        half = _TRUE_PEAK_TAPS // 2
+        phases: list[tuple[float, ...]] = []
+        for phase in range(1, TRUE_PEAK_OVERSAMPLE):
+            delay = phase / TRUE_PEAK_OVERSAMPLE
+            coeffs: list[float] = []
+            for k in range(-half + 1, half + 1):
+                t = k - delay
+                value = 1.0 if abs(t) < 1e-12 else math.sin(math.pi * t) / (math.pi * t)
+                u = t / half
+                if abs(u) < 1.0:
+                    value *= 0.5 * (1.0 + math.cos(math.pi * u))
+                else:
+                    value = 0.0
+                coeffs.append(value)
+            total = sum(coeffs)
+            if total:
+                coeffs = [c / total for c in coeffs]
+            phases.append(tuple(coeffs))
+        _TRUE_PEAK_PHASES = tuple(phases)
+        _TRUE_PEAK_BOUND = max(
+            sum(abs(c) for c in coeffs) for coeffs in _TRUE_PEAK_PHASES
+        )
+    return _TRUE_PEAK_PHASES
+
+
+def true_peak(samples: list[float]) -> float:
+    """Pico real entre amostras (true peak), sobreamostrado 4x (BS.1770-4).
+
+    Interpola com um FIR sinc janelado (Hann, 12 taps por fase) e devolve o
+    maior valor absoluto encontrado, incluindo as amostras originais.
+    """
+    if not samples:
+        return 0.0
+    sample_peak = peak(samples)
+    if sample_peak <= 0.0:
+        return 0.0
+    phases = _true_peak_phases()
+    taps = _TRUE_PEAK_TAPS
+    half = taps // 2
+    count = len(samples)
+    best = sample_peak
+    bound = _TRUE_PEAK_BOUND
+    threshold = best / bound if bound > 0 else 0.0
+    # Só interpola janelas que contenham alguma amostra capaz de superar o pico.
+    last = count - half
+    for i in range(half - 1, last + 1):
+        window = samples[i - half + 1 : i + half + 1]
+        if max(map(abs, window)) <= threshold:
+            continue
+        for coeffs in phases:
+            value = abs(sum(map(operator.mul, coeffs, window)))
+            if value > best:
+                best = value
+                threshold = best / bound if bound > 0 else 0.0
+    return best
 
 
 def dbfs(value: float) -> float:
