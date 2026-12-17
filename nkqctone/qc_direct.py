@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.metadata
 import importlib.util
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -47,19 +48,48 @@ def _parse_version(text: str) -> tuple[int, ...]:
     return tuple(parts) or (0,)
 
 
+def _metadata_version() -> str | None:
+    """Maior versão de qc-mcp encontrada nos metadados instalados.
+
+    Pode haver mais de um `qc_mcp-*.dist-info` no sys.path (por exemplo, sobra
+    de uma instalação anterior); nesse caso vale a versão mais nova.
+    """
+    found: list[str] = []
+    try:
+        distributions = list(importlib.metadata.distributions())
+    except Exception:  # noqa: BLE001 - metadados corrompidos não derrubam o app
+        distributions = []
+    for dist in distributions:
+        try:
+            name = str(dist.metadata.get("Name") or "")
+            if re.sub(r"[-_.]+", "-", name).lower() == "qc-mcp":
+                ver = str(dist.version or "")
+                if ver:
+                    found.append(ver)
+        except Exception:  # noqa: BLE001
+            continue
+    if not found:
+        try:
+            return importlib.metadata.version("qc-mcp")
+        except importlib.metadata.PackageNotFoundError:
+            return None
+    return max(found, key=_parse_version)
+
+
 def version() -> str | None:
-    """Versão instalada do qc-mcp (None se o pacote não estiver disponível)."""
+    """Versão do qc-mcp em uso (None se o pacote não estiver disponível)."""
     global _QC_MCP_VERSION, _QC_MCP_CHECKED
     if not _QC_MCP_CHECKED:
         _QC_MCP_CHECKED = True
         try:
             if importlib.util.find_spec("qc_mcp") is not None:
-                try:
-                    _QC_MCP_VERSION = importlib.metadata.version("qc-mcp")
-                except importlib.metadata.PackageNotFoundError:
-                    # Executável congelado (sem dist-info): o pacote está embutido
-                    # e o build só aceita qc-mcp >= MIN_QC_MCP_VERSION.
+                if getattr(sys, "frozen", False):
+                    # No executável o qc-mcp vai embutido no build (que só aceita
+                    # >= MIN_QC_MCP_VERSION). Metadados de instalações antigas
+                    # que sobraram na pasta não devem mudar essa decisão.
                     _QC_MCP_VERSION = MIN_QC_MCP_VERSION
+                else:
+                    _QC_MCP_VERSION = _metadata_version()
         except (ImportError, ValueError):
             _QC_MCP_VERSION = None
     return _QC_MCP_VERSION

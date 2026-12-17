@@ -3,7 +3,7 @@
 ; Depois compile:           iscc scripts\nkqc-level.iss
 
 #define MyAppName "NKQC Level"
-#define MyAppVersion "1.8.2"
+#define MyAppVersion "1.8.3"
 #define MyAppUserModelId "nbrkoala.NKQCLevel"
 #define MyAppPublisher "Neuber Koala"
 #define MyAppURL "https://github.com/nbrkoala/nkqc-level"
@@ -37,6 +37,12 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+; Ao atualizar por cima de uma versão antiga, apaga o pacote antigo inteiro
+; (incluindo metadados de versões anteriores do qc-mcp) antes de copiar o novo.
+Type: filesandordirs; Name: "{app}\_internal"
+Type: files; Name: "{app}\{#MyAppExeName}"
 
 [Files]
 Source: "..\dist\NKQC Level\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -240,6 +240,59 @@ class DirectTests(unittest.TestCase):
         )
         self.assertIsInstance(qc_direct.available(), bool)
 
+    def test_frozen_build_trusts_bundled_qc_mcp_over_stale_metadata(self):
+        """No exe, sobra de qc_mcp-0.4.0.dist-info não pode desativar o controle direto."""
+        from unittest import mock
+
+        class Stale:
+            metadata = {"Name": "qc-mcp"}
+            version = "0.4.0"
+
+        with mock.patch.object(qc_direct, "_QC_MCP_CHECKED", False), mock.patch.object(
+            qc_direct, "_QC_MCP_VERSION", None
+        ), mock.patch.object(
+            qc_direct.importlib.util, "find_spec", return_value=object()
+        ), mock.patch.object(
+            qc_direct.importlib.metadata, "distributions", return_value=[Stale()]
+        ), mock.patch.object(qc_direct.importlib.metadata, "version", return_value="0.4.0"), mock.patch.object(
+            qc_direct.sys, "frozen", True, create=True
+        ):
+            self.assertEqual(qc_direct.version(), qc_direct.MIN_QC_MCP_VERSION)
+            self.assertTrue(qc_direct.available())
+
+    def test_source_install_uses_highest_qc_mcp_metadata(self):
+        from unittest import mock
+
+        class Dist:
+            def __init__(self, name, version):
+                self.metadata = {"Name": name}
+                self.version = version
+
+        dists = [Dist("qc-mcp", "0.4.0"), Dist("qc_mcp", "0.5.0"), Dist("other", "9.9.9")]
+        with mock.patch.object(qc_direct, "_QC_MCP_CHECKED", False), mock.patch.object(
+            qc_direct, "_QC_MCP_VERSION", None
+        ), mock.patch.object(
+            qc_direct.importlib.util, "find_spec", return_value=object()
+        ), mock.patch.object(
+            qc_direct.importlib.metadata, "distributions", return_value=dists
+        ), mock.patch.object(qc_direct.sys, "frozen", False, create=True):
+            self.assertEqual(qc_direct.version(), "0.5.0")
+            self.assertTrue(qc_direct.available())
+        with mock.patch.object(qc_direct, "_QC_MCP_CHECKED", False), mock.patch.object(
+            qc_direct, "_QC_MCP_VERSION", None
+        ), mock.patch.object(
+            qc_direct.importlib.util, "find_spec", return_value=object()
+        ), mock.patch.object(
+            qc_direct.importlib.metadata, "distributions", return_value=[dists[0]]
+        ), mock.patch.object(qc_direct.sys, "frozen", False, create=True):
+            self.assertEqual(qc_direct.version(), "0.4.0")
+            self.assertFalse(qc_direct.available())
+        with mock.patch.object(qc_direct, "_QC_MCP_CHECKED", False), mock.patch.object(
+            qc_direct, "_QC_MCP_VERSION", None
+        ), mock.patch.object(qc_direct.importlib.util, "find_spec", return_value=None):
+            self.assertIsNone(qc_direct.version())
+            self.assertFalse(qc_direct.available())
+
     def test_setlist_position_handles_pointer_variants(self):
         class PointerQC:
             def __init__(self, value):
