@@ -122,7 +122,8 @@
     "USB outputs (test)": "Saídas USB (teste)",
     "Output monitor": "Monitor de saída",
     "Output to level": "Saída para nivelar",
-    "Output {pair} selected for leveling.": "Saída {pair} selecionada para nivelamento."
+    "Output {pair} selected for leveling.": "Saída {pair} selecionada para nivelamento.",
+    "Quad Cortex disconnected. Looking for it on USB...": "Quad Cortex desconectado. Procurando no USB..."
   },
   "es": {
     "Connect": "Conectar",
@@ -241,6 +242,7 @@
     "USB outputs (test)": "Salidas USB (prueba)",
     "Output monitor": "Monitor de salida",
     "Output to level": "Salida para nivelar",
-    "Output {pair} selected for leveling.": "Salida {pair} seleccionada para nivelado."
+    "Output {pair} selected for leveling.": "Salida {pair} seleccionada para nivelado.",
+    "Quad Cortex disconnected. Looking for it on USB...": "Quad Cortex desconectado. Buscando en USB..."
   }
 }

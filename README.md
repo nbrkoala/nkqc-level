@@ -30,13 +30,16 @@ no topo (English, Português, Español). O visual é monocromático em tons de c
 
 A área **Nivelamento** tem:
 
-- **Conexão Quad Cortex** — conecta por USB-HID (automático), mostra preset, cena atual e firmware;
+- **Conexão Quad Cortex** — conecta por USB-HID automaticamente ao abrir e fica procurando a
+  pedaleira no USB (reconecta sozinho ao ligar/conectar); mostra preset, cena atual e firmware;
 - **Layout do preset 4×8** — clique num espaço vazio para escolher onde entra o bloco Gain;
 - **Medição & Nivelamento** — telemetria de Input/Output (RMS e pico), cenas A–H, segundos por
   cena, espera após trocar de cena, porta/canal MIDI, saídas USB para teste, botão *Testar
   saídas*, tabela de resultados com barra de nível e ajuste por cena;
-- **Monitor de saída** — escolha a saída que será nivelada (1+2, 3+4, 5+6 ou 7+8); o VU meter
-  grande da tela principal mostra o áudio dessa saída em tempo real, em verde/amarelo/vermelho;
+- **Monitor de saída** — escolha a saída que será nivelada: individuais **1, 2, 3, 4, 5, 6, 7, 8**
+  ou estéreos **1+2, 3+4, 5+6, 7+8**; nas individuais o app captura só o canal L ou R do par USB
+  correspondente (sem somar o outro canal). O VU meter grande da tela principal mostra o áudio
+  dessa saída em tempo real, em verde/amarelo/vermelho;
 - **Iniciar medição** — abre um popup com a cena atual em caixa alta, o timer regressivo em
   segundos, a barra de progresso, os níveis RMS/pico e um VU meter colorido ao vivo; ao terminar,
   fecha o popup e atualiza a tabela;

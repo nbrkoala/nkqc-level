@@ -325,6 +325,28 @@ class DirectQC:
         return f"{data.get('folder_key', '')}/{data.get('position', '')}"
 
     # ------------------------------------------------------------- montagem
+    def gain_target(self) -> tuple[int, int, bool] | None:
+        """Destino padrão do Gain: (linha, coluna, já_existe) na saída do preset.
+
+        Usa a mesma rota de saída do `apply_levels` do qc-mcp: se já houver um
+        Gain depois do último bloco da linha de saída, aponta para ele; senão
+        aponta para a primeira posição livre depois do último bloco. Não cria
+        nem altera nada no QC.
+        """
+        from qc_mcp import autolevel
+
+        qc = self._require()
+        try:
+            _input_row, row = autolevel.measurement_rows(qc)
+            existing, column = autolevel._gain_positions(qc, row)
+        except Exception:  # noqa: BLE001 - preset fora do padrão: escolha manual
+            return None
+        if existing is not None:
+            return (int(row), int(existing), True)
+        if column is None or int(column) >= 8:
+            return None
+        return (int(row), int(column), False)
+
     def is_blank(self) -> bool:
         """O preset carregado está vazio (nenhum bloco no grid)?"""
         live = self._require().get_current_preset()

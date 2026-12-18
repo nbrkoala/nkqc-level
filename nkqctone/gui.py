@@ -22,14 +22,20 @@ from tkinter import messagebox, ttk
 import webbrowser
 
 from . import __version__, audio, i18n, midi, qc_direct, updates
-from .capture import find_ffmpeg, record
+from .capture import (
+    OUTPUT_OPTIONS,
+    OUTPUT_PAIRS,
+    find_ffmpeg,
+    output_channel,
+    output_device,
+    record,
+)
 from .level import PEAK_LIMIT_DB, measure, scene_gains, table
 from .session import run_session
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GEAR = ROOT / "data" / "instruments.json"
 SCENES = "ABCDEFGH"
-OUTPUT_PAIRS = ("1+2", "3+4", "5+6", "7+8")
 
 # Paleta exclusiva em tons de cinza (sem cores saturadas).
 PALETTE = {
@@ -231,9 +237,14 @@ def _record_with_live(
     path: Path,
     post,
     stop_event: threading.Event | None = None,
-    pair: str | None = None,
+    output: str | None = None,
+    channel: int | None = None,
 ) -> None:
-    """Grava com o medidor ao vivo: lê o WAV em crescimento e posta 'live'."""
+    """Grava com o medidor ao vivo: lê o WAV em crescimento e posta 'live'.
+
+    `output` identifica a saída selecionada (ex.: "3" ou "3+4") no aviso ao
+    vivo, e `channel` escolhe L/R (0/1) ou o par estéreo (None).
+    """
     stop_live = threading.Event()
 
     def monitor() -> None:
@@ -243,12 +254,12 @@ def _record_with_live(
             if path.exists():
                 data = _live_levels(path)
                 if data:
-                    post("live", (pair, data) if pair is not None else data)
+                    post("live", (output, data) if output is not None else data)
             stop_live.wait(0.05)
 
     threading.Thread(target=monitor, daemon=True).start()
     try:
-        record(ffmpeg, device, seconds, path)
+        record(ffmpeg, device, seconds, path, channel)
     finally:
         stop_live.set()
 
@@ -386,6 +397,9 @@ class App(tk.Tk):
         self.last_rows: list[dict] = []
         self.direct = None
         self.direct_busy = False
+        self._auto_connect = True
+        self._pending_start = False
+        self._connect_silent = True
         self._watch_pause = False
         self.log_lines: list[str] = []
 
@@ -415,7 +429,7 @@ class App(tk.Tk):
         self.refresh_ports(announce=False)
         self.after(100, self._poll)
         if qc_direct.available():
-            self.after(600, lambda: self._direct_connect(silent=True))
+            self.after(600, self._auto_connect_tick)
         self.after(1500, self._check_updates)
 
     # ---------------------------------------------------------------- helpers
@@ -1509,7 +1523,7 @@ class App(tk.Tk):
             textvariable=self.level_output_var,
             state="readonly",
             width=8,
-            values=list(OUTPUT_PAIRS),
+            values=list(OUTPUT_OPTIONS),
             font=font(11),
             style="Mono.TCombobox",
         )
@@ -1539,11 +1553,12 @@ class App(tk.Tk):
         self._monitor_peak: float | None = None
         self._draw_monitor_vu()
 
-    def _level_output(self) -> tuple[str, str]:
-        pair = self.level_output_var.get()
-        if pair not in OUTPUT_PAIRS:
-            pair = OUTPUT_PAIRS[0]
-        return (pair, f"Quad Cortex ({pair}) (Quad Cortex)")
+    def _level_output(self) -> tuple[str, str, int | None]:
+        """Saída escolhida para nivelar: (rótulo, dispositivo dshow, canal)."""
+        output = self.level_output_var.get()
+        if output not in OUTPUT_OPTIONS:
+            output = OUTPUT_PAIRS[0]
+        return (output, output_device(output), output_channel(output))
 
     def _draw_monitor_vu(self) -> None:
         canvas = getattr(self, "monitor_vu_canvas", None)
@@ -1564,9 +1579,9 @@ class App(tk.Tk):
         self._draw_monitor_vu()
         rows = self.last_rows or []
         if rows and hasattr(self, "level_output_var"):
-            pair = self.level_output_var.get()
+            output = self.level_output_var.get()
             self._update_scene_table(
-                [row for row in rows if row.get("pair") == pair]
+                [row for row in rows if row.get("pair") == output]
             )
         if hasattr(self, "status_var"):
             self.status_var.set(
@@ -1827,6 +1842,7 @@ class App(tk.Tk):
         if self.direct is not None and self.direct.connected:
             self._direct_disconnect()
         else:
+            self._auto_connect = True
             self._direct_connect()
 
     def _refresh_connection_labels(self) -> None:
@@ -1838,7 +1854,7 @@ class App(tk.Tk):
             f"Quad Cortex: {state} · MIDI: {port if port else '—'}"
         )
 
-    def _direct_connect(self, silent: bool = False) -> None:
+    def _direct_connect(self, silent: bool = False, background: bool = False) -> None:
         if not qc_direct.available():
             if not silent:
                 messagebox.showinfo("NKQC Level", qc_direct.install_hint())
@@ -1846,25 +1862,56 @@ class App(tk.Tk):
         if self.direct is not None and self.direct.connected:
             self._direct_refresh()
             return
+        if self.direct_busy:
+            if not silent:
+                # Um clique manual em Connect durante uma tentativa silenciosa
+                # passa a mostrar o erro se ela falhar.
+                self._connect_silent = False
+                self.direct_status_var.set(i18n.tr("Connecting to Quad Cortex..."))
+            return
+        self._auto_connect = True
         self._connect_silent = silent
         self.direct_busy = True
-        self.direct_status_var.set(
-            i18n.tr("Looking for Quad Cortex on USB...")
-            if silent
-            else i18n.tr("Connecting to Quad Cortex...")
-        )
+        if not background:
+            self.direct_status_var.set(
+                i18n.tr("Looking for Quad Cortex on USB...")
+                if silent
+                else i18n.tr("Connecting to Quad Cortex...")
+            )
 
         def work() -> None:
+            qc = None
+            error = None
             try:
-                self.direct = qc_direct.DirectQC().open()
-                error = None
-            except Exception as exc:  # noqa: BLE001
+                qc = qc_direct.DirectQC().open()
+            except Exception as exc:  # noqa: BLE001 - mostra na UI
                 error = exc
-            self.post("direct_connect", error)
+            self.post("direct_connect", (qc, error))
 
         threading.Thread(target=work, daemon=True).start()
 
+    def _reset_direct_ui(self) -> None:
+        """Limpa os dados do QC na tela (usado ao desconectar ou perder o USB)."""
+        self.direct_info_var.set("")
+        self.direct_preset_var.set(i18n.tr("Preset: —"))
+        self.direct_scene_var.set(i18n.tr("Current scene: —"))
+        self.direct_toggle_btn.configure(text=i18n.tr("Connect"))
+        self.coros_status_var.set("CorOS: —")
+        if hasattr(self, "direct_row_var"):
+            self.direct_row_var.set(-1)
+            self.direct_col_var.set(-1)
+        if hasattr(self, "direct_target_var"):
+            self.direct_target_var.set(
+                i18n.tr("Gain target: pick an empty spot in the layout above.")
+            )
+        self._refresh_connection_labels()
+        self._direct_chains = {}
+        self._direct_blocks = []
+        self._direct_fill_grid([])
+
     def _direct_disconnect(self) -> None:
+        self._auto_connect = False
+        self._pending_start = False
         stop = getattr(self, "_watch_stop", None)
         if stop is not None:
             stop.set()
@@ -1875,42 +1922,79 @@ class App(tk.Tk):
                 pass
         self.direct = None
         self.direct_status_var.set(i18n.tr("Disconnected."))
-        self.direct_info_var.set("")
-        self.direct_preset_var.set(i18n.tr("Preset: —"))
-        self.direct_scene_var.set(i18n.tr("Current scene: —"))
-        self.direct_toggle_btn.configure(text=i18n.tr("Connect"))
-        self.coros_status_var.set("CorOS: —")
-        self._refresh_connection_labels()
-        self._direct_chains = {}
-        self._direct_blocks = []
-        self._direct_fill_grid([])
+        self._reset_direct_ui()
+
+    def _auto_connect_tick(self) -> None:
+        """Procura o Quad Cortex na USB continuamente enquanto não conectado.
+
+        Assim o nivelamento passa a funcionar assim que a pedaleira é ligada
+        (ou religada), sem precisar reiniciar o app nem clicar em Connect.
+        """
+        try:
+            if (
+                getattr(self, "_auto_connect", True)
+                and qc_direct.available()
+                and not self.direct_busy
+                and not self.busy
+                and (self.direct is None or not self.direct.connected)
+            ):
+                if self.direct_status_var.get() in (
+                    i18n.tr("Disconnected."),
+                    i18n.tr("Looking for Quad Cortex on USB..."),
+                ):
+                    self.direct_status_var.set(
+                        i18n.tr("Looking for Quad Cortex on USB...")
+                    )
+                self._direct_connect(silent=True, background=True)
+        except Exception:  # noqa: BLE001 - o vigia nunca derruba a UI
+            pass
+        finally:
+            try:
+                if self.winfo_exists():
+                    self.after(1500, self._auto_connect_tick)
+            except Exception:  # noqa: BLE001 - janela fechando
+                pass
 
     def _start_watch(self) -> None:
-        thread = getattr(self, "_watch_thread", None)
-        if thread is not None and thread.is_alive():
-            return
-        self._watch_stop = threading.Event()
+        previous = getattr(self, "_watch_stop", None)
+        if previous is not None:
+            previous.set()
+        stop = threading.Event()
+        self._watch_stop = stop
         self._watch_position: str | None = None
+        direct = self.direct
 
         def loop() -> None:
-            while not self._watch_stop.is_set():
+            failures = 0
+            while not stop.is_set():
+                if self.direct is not direct:
+                    return
                 if (
                     not self.direct_busy
                     and not getattr(self, "_watch_pause", False)
-                    and self.direct is not None
-                    and self.direct.connected
+                    and direct is not None
+                    and direct.connected
                 ):
                     try:
-                        now = self.direct.setlist_position()
+                        now = direct.setlist_position()
+                        failures = 0
                     except Exception:  # noqa: BLE001 - leitura de fundo
                         now = None
+                        failures += 1
+                        if failures >= 2:
+                            try:
+                                direct.close()
+                            except Exception:  # noqa: BLE001 - já desconectado
+                                pass
+                            self.post("direct_lost", direct)
+                            return
                     if now:
                         if self._watch_position is None:
                             self._watch_position = now
                         elif now != self._watch_position:
                             self._watch_position = now
                             self.post("preset_changed", now)
-                self._watch_stop.wait(4.0)
+                stop.wait(3.0)
 
         self._watch_thread = threading.Thread(target=loop, daemon=True)
         self._watch_thread.start()
@@ -1918,17 +2002,55 @@ class App(tk.Tk):
     def _direct_refresh(self) -> None:
         def read() -> dict:
             data = self.direct.layout()
+            target = None
+            getter = getattr(self.direct, "gain_target", None)
+            if callable(getter):
+                try:
+                    target = getter()
+                except Exception:  # noqa: BLE001 - sugestão é opcional
+                    target = None
             return {
                 "info": self.direct.info(),
                 "preset": self.direct.preset_name(),
                 "scene": self.direct.current_scene(),
                 "chains": data["chains"],
                 "blocks": data["blocks"],
+                "gain_target": target,
             }
 
         self._run_direct(
             i18n.tr("Reading the preset from the QC..."), read, self._direct_show
         )
+
+    def _apply_gain_target(self, target) -> None:
+        """Seleciona o Gain já existente na saída ou o próximo slot livre."""
+        row = self.direct_row_var.get()
+        column = self.direct_col_var.get()
+        current = self._direct_blocks_by_cell.get((row, column))
+        if row >= 0 and column >= 0 and (
+            current is None or current.get("hash") == 16005
+        ):
+            return  # escolha atual continua válida: não mexe
+        if not target:
+            return
+        try:
+            target_row, target_column, exists = target
+            target_row, target_column = int(target_row), int(target_column)
+        except (TypeError, ValueError):
+            return
+        if not (0 <= target_row <= 3 and 0 <= target_column <= 7):
+            return
+        self.direct_row_var.set(target_row)
+        self.direct_col_var.set(target_column)
+        key = (
+            "Gain target: row {row}, column {column} (existing Gain)"
+            if exists
+            else "Gain target: row {row}, column {column} (empty)"
+        )
+        self.direct_target_var.set(
+            i18n.tr(key, row=target_row, column=target_column)
+        )
+        self._direct_highlight()
 
     def _direct_show(self, data: dict) -> None:
         info = data.get("info") or {}
@@ -1946,6 +2068,10 @@ class App(tk.Tk):
         self._refresh_connection_labels()
         self._direct_blocks = data.get("blocks") or []
         self._direct_fill_grid(self._direct_blocks, data.get("chains"))
+        self._apply_gain_target(data.get("gain_target"))
+        if getattr(self, "_pending_start", False):
+            self._pending_start = False
+            self.after(0, lambda: self.start_session(True))
 
     def _direct_apply_levels(self) -> None:
         rows = self.last_rows or []
@@ -2047,13 +2173,13 @@ class App(tk.Tk):
     # ------------------------------------------------------------- medição
     def _selected_outputs(self) -> list[tuple[str, str]]:
         return [
-            (pair, f"Quad Cortex ({pair}) (Quad Cortex)")
+            (pair, output_device(pair))
             for pair in OUTPUT_PAIRS
             if self.output_vars[pair].get()
         ]
 
     def test_outputs(self) -> None:
-        """Grava 2 s de cada saída marcada e mostra qual tem som."""
+        """Grava 2 s de cada par USB marcado e mostra qual tem som."""
         if self.busy:
             return
         pairs = self._selected_outputs()
@@ -2101,7 +2227,7 @@ class App(tk.Tk):
 
         threading.Thread(target=work, daemon=True).start()
 
-    def start_session(self) -> None:
+    def start_session(self, _from_pending: bool = False) -> None:
         if self.busy:
             return
         scenes = [letter for letter in SCENES if self.scene_vars[letter].get()]
@@ -2110,7 +2236,30 @@ class App(tk.Tk):
                 "NKQC Level", i18n.tr("Select at least one scene to measure.")
             )
             return
+        direct_ready = self.direct is not None and self.direct.connected
+        if (
+            not direct_ready
+            and not _from_pending
+            and getattr(self, "_auto_connect", True)
+            and qc_direct.available()
+        ):
+            # A pedaleira pode ter acabado de ser conectada: procura por USB-HID
+            # antes de medir; quando conectar, a sessão continua sozinha.
+            if not self._pending_start:
+                self._pending_start = True
+                self.status_var.set(i18n.tr("Connecting to Quad Cortex..."))
+                if not self.direct_busy:
+                    self._direct_connect(silent=True, background=True)
+            return
         if self.direct_row_var.get() < 0 or self.direct_col_var.get() < 0:
+            if not direct_ready:
+                messagebox.showerror(
+                    "NKQC Level",
+                    i18n.tr(
+                        "Connect the Quad Cortex by USB or select a MIDI port to change scenes."
+                    ),
+                )
+                return
             messagebox.showwarning(
                 i18n.tr("Leveling"),
                 i18n.tr("Pick the Gain block position in the preset layout first."),
@@ -2125,13 +2274,18 @@ class App(tk.Tk):
                 ),
             )
             return
-        direct_ready = self.direct is not None and self.direct.connected
         port_index: int | None
         try:
             port_index = self._port_index()
         except midi.MidiError as exc:
             if not direct_ready:
-                messagebox.showerror("MIDI", str(exc))
+                messagebox.showerror(
+                    "NKQC Level",
+                    i18n.tr(
+                        "Connect the Quad Cortex by USB or select a MIDI port to change scenes."
+                    )
+                    + f"\n\n{exc}",
+                )
                 return
             # Com o USB-HID conectado as cenas trocam pelo protocolo do QC,
             # sem depender de porta MIDI.
@@ -2158,7 +2312,7 @@ class App(tk.Tk):
         self.set_status(i18n.tr("Measuring..."))
         self.log(
             f"Medição · cenas {', '.join(scenes)} · {params['seconds']:g}s por cena · "
-            f"saídas {', '.join(pair for pair, _ in outputs)}"
+            f"saída {', '.join(output for output, _device, _channel in outputs)}"
         )
         threading.Thread(
             target=self._session_worker, args=(port_index, ffmpeg, params), daemon=True
@@ -2253,13 +2407,13 @@ class App(tk.Tk):
             )
             _select_scene(direct, controller, scene, self.log)
 
-        def capture_for(device: str, pair: str):
+        def capture_for(device: str, output: str, channel: int | None):
             def capture(scene: str) -> str:
                 if self.stop_event.is_set():
                     raise Cancelled()
                 index = params["scenes"].index(scene) + 1
                 path = out_dir / (
-                    f"sessao-{stamp}-{pair.replace('+', '-')}-{scene.lower()}.wav"
+                    f"sessao-{stamp}-{output.replace('+', '-')}-{scene.lower()}.wav"
                 )
                 self.post(
                     "modal_stage",
@@ -2278,7 +2432,8 @@ class App(tk.Tk):
                     path,
                     self.post,
                     self.stop_event,
-                    pair,
+                    output,
+                    channel,
                 )
                 done["count"] += 1
                 self.post("progress", 100.0 * done["count"] / total)
@@ -2286,18 +2441,18 @@ class App(tk.Tk):
 
             return capture
 
-        def measure_for(pair: str):
+        def measure_for(output: str):
             def measure_pair(path: str) -> dict:
                 data = measure(path)
                 if data["rms_db"] <= -60:
                     self.set_status(
                         i18n.tr(
                             "Output {pair}: scene with no signal — check the QC USB input/output",
-                            pair=pair,
+                            pair=output,
                         )
                     )
                     self.log(
-                        f"Saída {pair}: captura muda; confira IN/USB e OUT/USB no QC."
+                        f"Saída {output}: captura muda; confira IN/USB e OUT/USB no QC."
                     )
                 return data
 
@@ -2306,13 +2461,13 @@ class App(tk.Tk):
         all_rows: list[dict] = []
         all_measures: dict[str, dict] = {}
         try:
-            for pair, device in outputs:
-                self.log(f"Capturando da saída USB {pair} ({device}).")
+            for output, device, channel in outputs:
+                self.log(f"Capturando da saída USB {output} ({device}).")
                 measures, rows = run_session(
                     params["scenes"],
                     select=select,
-                    capture=capture_for(device, pair),
-                    measure=measure_for(pair),
+                    capture=capture_for(device, output, channel),
+                    measure=measure_for(output),
                     before=before,
                     target_db=params["target"],
                     match=params["match"],
@@ -2321,12 +2476,12 @@ class App(tk.Tk):
                     log=self.log,
                 )
                 for row in rows:
-                    row["pair"] = pair
+                    row["pair"] = output
                     row["scene_letter"] = row["scene"]
-                    row["scene"] = f"{pair} · {row['scene']}"
+                    row["scene"] = f"{output} · {row['scene']}"
                 all_rows.extend(rows)
                 all_measures.update(
-                    {f"{pair} · {name}": data for name, data in measures.items()}
+                    {f"{output} · {name}": data for name, data in measures.items()}
                 )
         except Cancelled:
             self.log("Medição cancelada pelo usuário.")
@@ -2791,6 +2946,7 @@ class App(tk.Tk):
             callback, result, error = payload
             self.direct_busy = False
             if error is not None:
+                self._pending_start = False
                 self.direct_status_var.set(f"{i18n.tr('Error.')} {error}")
                 messagebox.showerror("QC direto (USB)", str(error))
             else:
@@ -2802,22 +2958,54 @@ class App(tk.Tk):
                 if callback is not None:
                     callback(result)
         elif kind == "direct_connect":
+            qc, error = payload
             self.direct_busy = False
             silent = getattr(self, "_connect_silent", False)
-            if payload is not None:
-                if silent:
-                    self.direct_status_var.set(i18n.tr("Disconnected."))
-                else:
-                    self.direct_status_var.set(f"{i18n.tr('Error.')} {payload}")
+            pending = getattr(self, "_pending_start", False)
+            if error is not None:
+                if pending:
+                    self._pending_start = False
+                self.direct_status_var.set(
+                    i18n.tr("Looking for Quad Cortex on USB...")
+                    if silent
+                    else f"{i18n.tr('Error.')} {error}"
+                )
                 self._refresh_connection_labels()
                 if not silent:
-                    messagebox.showerror("QC direto (USB)", str(payload))
+                    messagebox.showerror("QC direto (USB)", str(error))
+                elif pending:
+                    # O usuário pediu para medir sem o QC conectado: segue com
+                    # MIDI se houver destino de Gain, ou avisa o que falta.
+                    self.start_session(True)
                 return
+            old = self.direct
+            self.direct = qc
+            if old is not None and old is not qc:
+                try:
+                    old.close()
+                except Exception:  # noqa: BLE001 - sessão antiga já caiu
+                    pass
             self.direct_status_var.set(i18n.tr("Connected to Quad Cortex."))
             self.direct_toggle_btn.configure(text=i18n.tr("Disconnect"))
             self._refresh_connection_labels()
             self._direct_refresh()
             self._start_watch()
+        elif kind == "direct_lost":
+            lost = payload
+            if lost is None or self.direct is lost:
+                old = self.direct
+                self.direct = None
+                if old is not None:
+                    try:
+                        old.close()
+                    except Exception:  # noqa: BLE001 - já desconectado
+                        pass
+                self._pending_start = False
+                self.direct_status_var.set(i18n.tr("Disconnected."))
+                self._reset_direct_ui()
+                self.status_var.set(
+                    i18n.tr("Quad Cortex disconnected. Looking for it on USB...")
+                )
         elif kind == "preset_changed":
             self.status_var.set(i18n.tr("Preset changed on the QC: reloading..."))
             self._direct_refresh()

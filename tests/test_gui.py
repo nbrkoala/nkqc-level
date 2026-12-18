@@ -161,14 +161,112 @@ class GuiSmokeTests(unittest.TestCase):
         if app is None:
             self.skipTest(reason)
         try:
-            self.assertEqual(list(app.level_output_combo.cget("values")), list(gui.OUTPUT_PAIRS))
+            self.assertEqual(
+                list(app.level_output_combo.cget("values")), list(gui.OUTPUT_OPTIONS)
+            )
             self.assertEqual(app.level_output_var.get(), "1+2")
-            app.level_output_var.set("5+6")
+            expected = {
+                "1": ("1+2", 0),
+                "2": ("1+2", 1),
+                "3": ("3+4", 0),
+                "4": ("3+4", 1),
+                "5": ("5+6", 0),
+                "6": ("5+6", 1),
+                "7": ("7+8", 0),
+                "8": ("7+8", 1),
+                "1+2": ("1+2", None),
+                "3+4": ("3+4", None),
+                "5+6": ("5+6", None),
+                "7+8": ("7+8", None),
+            }
+            for output, (pair, channel) in expected.items():
+                app.level_output_var.set(output)
+                label, device, got_channel = app._level_output()
+                self.assertEqual(label, output)
+                self.assertEqual(device, f"Quad Cortex ({pair}) (Quad Cortex)")
+                self.assertEqual(got_channel, channel)
+            app.level_output_var.set("5")
             app._on_level_output_change()
-            pair, device = app._level_output()
-            self.assertEqual(pair, "5+6")
-            self.assertIn("5+6", device)
-            self.assertIn("5+6", app.status_var.get())
+            self.assertIn("5", app.status_var.get())
+            # O VU principal segue a saída individual escolhida e ignora as outras.
+            app._handle_live(("5", {0: (-14.0, -3.0), 1: (-14.0, -3.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -14.0)
+            self.assertEqual(app.monitor_peak_var.get(), "-3.0 dB")
+            app._handle_live(("6", {0: (-30.0, -20.0), 1: (-30.0, -20.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -14.0)
+            app._handle_live(("5+6", {0: (-30.0, -20.0), 1: (-30.0, -20.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -14.0)
+            app._handle_live(("5", {0: (-22.0, -9.0), 1: (-22.0, -9.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -22.0)
+        finally:
+            app.destroy()
+
+    def test_scene_table_follows_selected_individual_output(self):
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            rows = [
+                {"scene": "1+2 · A", "scene_letter": "A", "pair": "1+2", "rms_db": -10.0, "peak_db": -2.0},
+                {"scene": "1+2 · B", "scene_letter": "B", "pair": "1+2", "rms_db": -10.0, "peak_db": -2.0},
+                {"scene": "3 · A", "scene_letter": "A", "pair": "3", "rms_db": -20.0, "peak_db": -8.0},
+                {"scene": "3 · B", "scene_letter": "B", "pair": "3", "rms_db": -14.0, "peak_db": -5.0},
+            ]
+            app.last_rows = rows
+            app._update_scene_table(rows)
+            app.level_output_var.set("3")
+            app._on_level_output_change()
+            self.assertEqual(app.scene_rms_vars["A"].get(), "-20.0")
+            self.assertEqual(app.scene_rms_vars["B"].get(), "-14.0")
+            self.assertEqual(app.scene_adj_vars["A"].get(), "+3.0 dB")
+            self.assertEqual(app.scene_adj_vars["B"].get(), "-3.0 dB")
+            self.assertEqual(app.scene_rms_vars["C"].get(), "—")
+        finally:
+            app.destroy()
+
+    def test_apply_levels_uses_selected_individual_output(self):
+        from unittest import mock
+
+        from nkqctone import gui
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            class Direct:
+                connected = True
+
+                def __init__(self):
+                    self.calls = []
+
+                def apply_levels(self, deltas, row=None, column=None, absolute=False):
+                    self.calls.append((deltas, row, column, absolute))
+                    return ["ok"]
+
+                def close(self):
+                    pass
+
+            direct = Direct()
+            app.direct = direct
+            app.direct_row_var.set(3)
+            app.direct_col_var.set(3)
+            app.last_rows = [
+                {"scene": "1+2 · A", "scene_letter": "A", "pair": "1+2", "rms_db": -10.0, "peak_db": -4.0},
+                {"scene": "1+2 · B", "scene_letter": "B", "pair": "1+2", "rms_db": -10.0, "peak_db": -4.0},
+                {"scene": "3 · A", "scene_letter": "A", "pair": "3", "rms_db": -20.0, "peak_db": -8.0},
+                {"scene": "3 · B", "scene_letter": "B", "pair": "3", "rms_db": -14.0, "peak_db": -5.0},
+            ]
+            app.level_output_var.set("3")
+            with mock.patch.object(
+                gui.messagebox, "askyesno", return_value=True
+            ) as ask, mock.patch.object(
+                app,
+                "_run_direct",
+                side_effect=lambda _label, action, _done: action(),
+            ):
+                app._direct_apply_levels()
+            self.assertEqual(direct.calls, [({0: 3.0, 1: -3.0}, 3, 3, True)])
+            self.assertIn("3", ask.call_args[0][1])
         finally:
             app.destroy()
 
@@ -317,6 +415,210 @@ class SceneSelectionTests(unittest.TestCase):
 
         with self.assertRaises(RuntimeError):
             gui._select_scene(Direct(), Controller(), "A")
+
+
+class AutoConnectTests(unittest.TestCase):
+    class FakeDirect:
+        connected = True
+
+        def __init__(self):
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+
+    def test_connect_success_assigns_direct_and_starts_watch(self):
+        from unittest import mock
+
+        from nkqctone import i18n
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            fake = self.FakeDirect()
+            calls = []
+            app._connect_silent = True
+            with mock.patch.object(
+                app, "_direct_refresh", side_effect=lambda: calls.append("refresh")
+            ), mock.patch.object(
+                app, "_start_watch", side_effect=lambda: calls.append("watch")
+            ):
+                app._handle("direct_connect", (fake, None))
+            self.assertIs(app.direct, fake)
+            self.assertEqual(calls, ["refresh", "watch"])
+            self.assertEqual(
+                app.direct_toggle_btn.cget("text"), i18n.tr("Disconnect")
+            )
+            self.assertEqual(
+                app.direct_status_var.get(), i18n.tr("Connected to Quad Cortex.")
+            )
+        finally:
+            app.destroy()
+
+    def test_silent_failure_keeps_waiting_and_clears_pending_start(self):
+        from unittest import mock
+
+        from nkqctone import i18n
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            app._connect_silent = True
+            app._pending_start = True
+            seen = []
+            with mock.patch.object(
+                app, "start_session", side_effect=lambda from_pending=False: seen.append(from_pending)
+            ), mock.patch("nkqctone.gui.messagebox.showerror") as error:
+                app._handle("direct_connect", (None, RuntimeError("sem QC")))
+            self.assertFalse(app._pending_start)
+            self.assertEqual(seen, [True])
+            error.assert_not_called()
+            self.assertEqual(
+                app.direct_status_var.get(),
+                i18n.tr("Looking for Quad Cortex on USB..."),
+            )
+        finally:
+            app.destroy()
+
+    def test_manual_connect_failure_shows_error(self):
+        from unittest import mock
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            app._connect_silent = False
+            with mock.patch("nkqctone.gui.messagebox.showerror") as error:
+                app._handle("direct_connect", (None, RuntimeError("falhou")))
+            error.assert_called_once()
+            self.assertIsNone(app.direct)
+        finally:
+            app.destroy()
+
+    def test_direct_lost_resets_connection_for_reconnect(self):
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            fake = self.FakeDirect()
+            app.direct = fake
+            app._pending_start = True
+            app._handle("direct_lost", fake)
+            self.assertIsNone(app.direct)
+            self.assertTrue(fake.closed)
+            self.assertFalse(app._pending_start)
+            self.assertEqual(app.direct_row_var.get(), -1)
+            self.assertEqual(app.direct_col_var.get(), -1)
+        finally:
+            app.destroy()
+
+    def test_auto_connect_tick_retries_until_connected(self):
+        from unittest import mock
+
+        from nkqctone import gui
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            scheduled = []
+            with mock.patch.object(
+                gui.qc_direct, "available", return_value=True
+            ), mock.patch.object(app, "_direct_connect") as connect, mock.patch.object(
+                app, "winfo_exists", return_value=True
+            ), mock.patch.object(
+                app, "after", side_effect=lambda ms, fn=None: scheduled.append((ms, fn))
+            ):
+                app.direct = None
+                app.direct_busy = False
+                app.busy = False
+                app._auto_connect = True
+                app._auto_connect_tick()
+                self.assertEqual(connect.call_count, 1)
+                self.assertEqual(connect.call_args.kwargs, {"silent": True, "background": True})
+                self.assertEqual(scheduled[-1][0], 1500)
+
+                connect.reset_mock()
+                app.direct_busy = True
+                app._auto_connect_tick()
+                self.assertEqual(connect.call_count, 0)
+
+                app.direct_busy = False
+                app.busy = True
+                app._auto_connect_tick()
+                self.assertEqual(connect.call_count, 0)
+
+                app.busy = False
+                app._auto_connect = False
+                app._auto_connect_tick()
+                self.assertEqual(connect.call_count, 0)
+                # Mesmo sem conectar, o vigia continua agendado.
+                self.assertEqual(len(scheduled), 4)
+        finally:
+            app.destroy()
+
+    def test_pending_start_runs_after_connection_data_loads(self):
+        from unittest import mock
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            app._pending_start = True
+            started = []
+
+            def run_after(_ms, fn=None):
+                if fn is not None:
+                    fn()
+
+            with mock.patch.object(
+                app,
+                "start_session",
+                side_effect=lambda from_pending=False: started.append(from_pending),
+            ), mock.patch.object(app, "after", side_effect=run_after):
+                app._direct_show(
+                    {
+                        "info": {"firmware": "4.2.0", "device": "QC", "name": "Teste"},
+                        "preset": "Blind_1",
+                        "scene": 0,
+                        "chains": [],
+                        "blocks": [],
+                        "gain_target": None,
+                    }
+                )
+            self.assertFalse(app._pending_start)
+            self.assertEqual(started, [True])
+        finally:
+            app.destroy()
+
+    def test_start_session_requests_auto_connect_when_disconnected(self):
+        from unittest import mock
+
+        from nkqctone import gui
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            app.direct = None
+            calls = []
+            with mock.patch.object(
+                gui.qc_direct, "available", return_value=True
+            ), mock.patch.object(
+                app,
+                "_direct_connect",
+                side_effect=lambda silent=False, background=False: calls.append(
+                    (silent, background)
+                ),
+            ):
+                app.start_session()
+            self.assertTrue(app._pending_start)
+            self.assertEqual(calls, [(True, True)])
+            self.assertFalse(app.busy)
+        finally:
+            app.destroy()
 
 
 if __name__ == "__main__":
