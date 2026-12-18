@@ -33,11 +33,13 @@ A área **Nivelamento** tem:
 - **Conexão Quad Cortex** — conecta por USB-HID (automático), mostra preset, cena atual e firmware;
 - **Layout do preset 4×8** — clique num espaço vazio para escolher onde entra o bloco Gain;
 - **Medição & Nivelamento** — telemetria de Input/Output (RMS e pico), cenas A–H, segundos por
-  cena, espera após trocar de cena, porta/canal MIDI, saídas USB (1+2, 3+4, 5+6, 7+8),
-  botão *Testar saídas*, tabela de resultados com barra de nível e ajuste por cena;
+  cena, espera após trocar de cena, porta/canal MIDI, saídas USB para teste, botão *Testar
+  saídas*, tabela de resultados com barra de nível e ajuste por cena;
+- **Monitor de saída** — escolha a saída que será nivelada (1+2, 3+4, 5+6 ou 7+8); o VU meter
+  grande da tela principal mostra o áudio dessa saída em tempo real, em verde/amarelo/vermelho;
 - **Iniciar medição** — abre um popup com a cena atual em caixa alta, o timer regressivo em
-  segundos, a barra de progresso, os níveis RMS/pico e um VU meter ao vivo; ao terminar, fecha
-  o popup e atualiza a tabela;
+  segundos, a barra de progresso, os níveis RMS/pico e um VU meter colorido ao vivo; ao terminar,
+  fecha o popup e atualiza a tabela;
 - **Aplicar ajustes do último nivelamento** — aplica no bloco Gain do preset, por cena.
 
 Depois de aplicar, salve o preset no próprio Quad Cortex.

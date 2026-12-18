@@ -115,6 +115,81 @@ def round_rect(canvas: tk.Canvas, x1: float, y1: float, x2: float, y2: float, ra
     return canvas.create_polygon(points, smooth=True, splinesteps=12, **kwargs)
 
 
+# Cores do VU meter (fora da PALETTE monocromática da interface, como numa mesa).
+VU_MIN_DB = -60.0
+VU_MAX_DB = 0.0
+VU_GREEN = "#3FBF5F"
+VU_YELLOW = "#E3C34A"
+VU_RED = "#E05A5A"
+VU_ZONES = (
+    (VU_MIN_DB, -12.0, VU_GREEN),
+    (-12.0, -3.0, VU_YELLOW),
+    (-3.0, VU_MAX_DB, VU_RED),
+)
+
+
+def _vu_color(db: float) -> str:
+    for low, high, color in VU_ZONES:
+        if float(db) <= high:
+            return color
+    return VU_RED
+
+
+def draw_vu_meter(canvas: tk.Canvas, rms: float | None, peak: float | None) -> None:
+    """VU meter horizontal colorido (-60 a 0 dB) com marca de pico."""
+    try:
+        if not canvas.winfo_exists():
+            return
+        width = float(canvas.winfo_width())
+        height = float(canvas.winfo_height())
+        if width <= 1:
+            width = float(canvas.cget("width"))
+        if height <= 1:
+            height = float(canvas.cget("height"))
+    except Exception:  # noqa: BLE001
+        return
+    canvas.delete("all")
+    left, right = 14.0, width - 14.0
+    if right <= left:
+        return
+    bar_height = min(56.0, max(12.0, height - 24.0))
+    top = max(3.0, (height - 13.0 - bar_height) / 2.0)
+    bottom = top + bar_height
+
+    def to_x(db: float) -> float:
+        value = max(VU_MIN_DB, min(VU_MAX_DB, float(db)))
+        return left + (right - left) * (value - VU_MIN_DB) / (VU_MAX_DB - VU_MIN_DB)
+
+    canvas.create_rectangle(
+        left, top, right, bottom, fill=PALETTE["track"], outline=PALETTE["border"]
+    )
+    if rms is not None:
+        value = max(VU_MIN_DB, min(VU_MAX_DB, float(rms)))
+        for low, high, color in VU_ZONES:
+            start = max(low, VU_MIN_DB)
+            end = min(high, value)
+            if end > start:
+                canvas.create_rectangle(
+                    to_x(start), top, to_x(end), bottom, fill=color, outline=""
+                )
+    for mark in (-60, -48, -36, -24, -12, -6, 0):
+        x = to_x(mark)
+        canvas.create_line(x, top, x, bottom, fill=PALETTE["border"], width=1)
+        canvas.create_text(
+            x,
+            bottom + 2,
+            text=str(mark),
+            anchor="n",
+            fill=PALETTE["muted"],
+            font=font(8, mono=True),
+        )
+    if peak is not None:
+        x_peak = to_x(peak)
+        canvas.create_line(
+            x_peak, top - 4, x_peak, bottom + 4, fill=_vu_color(float(peak)), width=3
+        )
+
+
 def _live_levels(path: Path) -> dict[int, tuple[float, float]] | None:
     """Lê os últimos ~0,2 s de um WAV em gravação e devolve RMS/pico por canal."""
     try:
@@ -129,7 +204,7 @@ def _live_levels(path: Path) -> dict[int, tuple[float, float]] | None:
         frames = available // (width * channels)
         if frames <= 0:
             return None
-        take = min(frames, max(1, int(rate * 0.2)))
+        take = min(frames, max(1, int(rate * 0.15)))
         begin = frames - take
         with open(path, "rb") as handle:
             handle.seek(info["data_offset"] + begin * width * channels)
@@ -156,6 +231,7 @@ def _record_with_live(
     path: Path,
     post,
     stop_event: threading.Event | None = None,
+    pair: str | None = None,
 ) -> None:
     """Grava com o medidor ao vivo: lê o WAV em crescimento e posta 'live'."""
     stop_live = threading.Event()
@@ -167,8 +243,8 @@ def _record_with_live(
             if path.exists():
                 data = _live_levels(path)
                 if data:
-                    post("live", data)
-            stop_live.wait(0.12)
+                    post("live", (pair, data) if pair is not None else data)
+            stop_live.wait(0.05)
 
     threading.Thread(target=monitor, daemon=True).start()
     try:
@@ -1090,6 +1166,7 @@ class App(tk.Tk):
         self._card_connection(wrap)
         self._card_layout(wrap)
         self._card_measurement(wrap)
+        self._card_monitor(wrap)
 
     def _card_connection(self, parent) -> None:
         card, inner = self._card(parent)
@@ -1156,7 +1233,7 @@ class App(tk.Tk):
         self.direct_canvas = tk.Canvas(
             inner,
             bg=PALETTE["panel"],
-            height=140,
+            height=124,
             highlightthickness=0,
         )
         self.direct_canvas.pack(fill="x")
@@ -1299,7 +1376,7 @@ class App(tk.Tk):
             cursor="hand2",
         ).grid(row=2, column=2, columnspan=2, sticky="w", pady=2)
 
-        self._label(grid, i18n.tr("USB outputs"), size=11, fg=PALETTE["muted"]).grid(
+        self._label(grid, i18n.tr("USB outputs (test)"), size=11, fg=PALETTE["muted"]).grid(
             row=3, column=0, sticky="w", pady=2
         )
         out_frame = tk.Frame(grid, bg=PALETTE["panel"])
@@ -1410,6 +1487,95 @@ class App(tk.Tk):
             actions, i18n.tr("Reload"), self._direct_refresh, size=11, pady=4
         ).pack(side="left")
 
+    def _card_monitor(self, parent) -> None:
+        """VU meter grande da tela principal, ligado à saída escolhida para nivelar."""
+        card, inner = self._card(parent)
+        card.pack(fill="both", expand=True, pady=(12, 0))
+
+        top = tk.Frame(inner, bg=PALETTE["panel"])
+        top.pack(fill="x")
+        self._label(
+            top, i18n.tr("Output monitor"), size=11, weight="bold", fg=PALETTE["muted"]
+        ).pack(side="left")
+        self._label(
+            top, "  ·  ", size=11, fg=PALETTE["disabled"]
+        ).pack(side="left")
+        self._label(
+            top, i18n.tr("Output to level"), size=11, fg=PALETTE["muted"]
+        ).pack(side="left")
+        self.level_output_var = tk.StringVar(value=OUTPUT_PAIRS[0])
+        self.level_output_combo = ttk.Combobox(
+            top,
+            textvariable=self.level_output_var,
+            state="readonly",
+            width=8,
+            values=list(OUTPUT_PAIRS),
+            font=font(11),
+            style="Mono.TCombobox",
+        )
+        self.level_output_combo.pack(side="left", padx=(8, 18))
+        self.level_output_combo.bind(
+            "<<ComboboxSelected>>", lambda _e: self._on_level_output_change()
+        )
+        self.monitor_rms_var = tk.StringVar(value="—")
+        self.monitor_peak_var = tk.StringVar(value="—")
+        for label, var in (
+            ("RMS", self.monitor_rms_var),
+            ("Peak", self.monitor_peak_var),
+        ):
+            self._label(top, label, size=11, fg=PALETTE["muted"]).pack(
+                side="left", padx=(0, 4)
+            )
+            self._label(
+                top, textvariable=var, size=12, mono=True, width=7
+            ).pack(side="left", padx=(0, 16))
+
+        self.monitor_vu_canvas = tk.Canvas(
+            inner, bg=PALETTE["panel"], height=70, highlightthickness=0
+        )
+        self.monitor_vu_canvas.pack(fill="both", expand=True, pady=(6, 0))
+        self.monitor_vu_canvas.bind("<Configure>", lambda _e: self._draw_monitor_vu())
+        self._monitor_rms: float | None = None
+        self._monitor_peak: float | None = None
+        self._draw_monitor_vu()
+
+    def _level_output(self) -> tuple[str, str]:
+        pair = self.level_output_var.get()
+        if pair not in OUTPUT_PAIRS:
+            pair = OUTPUT_PAIRS[0]
+        return (pair, f"Quad Cortex ({pair}) (Quad Cortex)")
+
+    def _draw_monitor_vu(self) -> None:
+        canvas = getattr(self, "monitor_vu_canvas", None)
+        if canvas is None:
+            return
+        draw_vu_meter(
+            canvas,
+            getattr(self, "_monitor_rms", None),
+            getattr(self, "_monitor_peak", None),
+        )
+
+    def _on_level_output_change(self) -> None:
+        self._monitor_rms = None
+        self._monitor_peak = None
+        if hasattr(self, "monitor_rms_var"):
+            self.monitor_rms_var.set("—")
+            self.monitor_peak_var.set("—")
+        self._draw_monitor_vu()
+        rows = self.last_rows or []
+        if rows and hasattr(self, "level_output_var"):
+            pair = self.level_output_var.get()
+            self._update_scene_table(
+                [row for row in rows if row.get("pair") == pair]
+            )
+        if hasattr(self, "status_var"):
+            self.status_var.set(
+                i18n.tr(
+                    "Output {pair} selected for leveling.",
+                    pair=self.level_output_var.get(),
+                )
+            )
+
     # ------------------------------------------------------------- QC direto
     PORT_IN = {1: "IN 1", 2: "IN 2", 3: "IN 3", 4: "IN 4", 5: "IN 5", 6: "IN 6", 12: "USB 5/6"}
     PORT_OUT = {2: "Out 3/4", 4: "Out 1", 14: "USB 5/6", 16: "Row 3", 19: "Multi Out"}
@@ -1455,7 +1621,7 @@ class App(tk.Tk):
         usable = max(width - left - right, 160)
         cell_width = usable / 8.0
         self._direct_xs = [left + cell_width * (column + 0.5) for column in range(8)]
-        top, pitch = 16, 32
+        top, pitch = 14, 28
         self._direct_ys = [top + row * pitch for row in range(4)]
         xs, ys = self._direct_xs, self._direct_ys
 
@@ -1491,7 +1657,7 @@ class App(tk.Tk):
                 tags=(tag,),
             )
 
-        half_height = 15
+        half_height = 12
         for row in range(4):
             for column in range(8):
                 block = self._direct_blocks_by_cell.get((row, column))
@@ -1789,8 +1955,12 @@ class App(tk.Tk):
                 i18n.tr("Run the measurement first so there are measured adjustments."),
             )
             return
-        pair = rows[0].get("pair")
-        same_pair = [row for row in rows if row.get("pair") == pair] or rows
+        chosen = self.level_output_var.get() if hasattr(self, "level_output_var") else None
+        pair = chosen
+        same_pair = [row for row in rows if row.get("pair") == pair]
+        if not same_pair:
+            pair = rows[0].get("pair")
+            same_pair = [row for row in rows if row.get("pair") == pair] or rows
         plano = scene_gains(same_pair, PEAK_LIMIT_DB)
         levels = plano["levels"]
         deltas = {SCENES.index(letter): gain for letter, gain in plano["gains"].items()}
@@ -1910,7 +2080,9 @@ class App(tk.Tk):
                 for pair, device in pairs:
                     path = workdir / f"teste-{pair.replace('+', '-')}.wav"
                     path.unlink(missing_ok=True)
-                    _record_with_live(ffmpeg, device, 2.0, path, self.post, self.stop_event)
+                    _record_with_live(
+                        ffmpeg, device, 2.0, path, self.post, self.stop_event, pair
+                    )
                     data = measure(str(path))
                     estado = (
                         i18n.tr("with sound")
@@ -1965,12 +2137,7 @@ class App(tk.Tk):
             # sem depender de porta MIDI.
             port_index = None
             self.log(f"MIDI indisponível ({exc}); trocando cenas via USB-HID.")
-        outputs = self._selected_outputs()
-        if not outputs:
-            messagebox.showwarning(
-                "NKQC Level", i18n.tr("Select at least one USB output to capture.")
-            )
-            return
+        outputs = [self._level_output()]
 
         params = {
             "scenes": scenes,
@@ -2105,7 +2272,13 @@ class App(tk.Tk):
                     ),
                 )
                 _record_with_live(
-                    ffmpeg, device, params["seconds"], path, self.post, self.stop_event
+                    ffmpeg,
+                    device,
+                    params["seconds"],
+                    path,
+                    self.post,
+                    self.stop_event,
+                    pair,
                 )
                 done["count"] += 1
                 self.post("progress", 100.0 * done["count"] / total)
@@ -2419,54 +2592,11 @@ class App(tk.Tk):
     def _draw_modal_vu(
         self, rms: float | None = None, peak: float | None = None
     ) -> None:
-        """Desenha o VU meter do popup: barra de RMS (-60 a 0 dB) e marca de pico."""
+        """Desenha o VU meter do popup (-60 a 0 dB, verde/amarelo/vermelho)."""
         canvas = getattr(self, "_modal_vu_canvas", None)
         if canvas is None:
             return
-        try:
-            if not canvas.winfo_exists():
-                return
-            width = float(canvas.cget("width"))
-        except Exception:  # noqa: BLE001
-            return
-        canvas.delete("all")
-        left, right = 14.0, width - 14.0
-        top, bottom = 8.0, 28.0
-        canvas.create_rectangle(
-            left,
-            top,
-            right,
-            bottom,
-            fill=PALETTE["track"],
-            outline=PALETTE["border"],
-        )
-
-        def to_x(db: float) -> float:
-            fraction = max(0.0, min(1.0, (float(db) + 60.0) / 60.0))
-            return left + (right - left) * fraction
-
-        for mark in (-60, -48, -36, -24, -12, -6, 0):
-            x = to_x(mark)
-            canvas.create_line(x, top, x, bottom, fill=PALETTE["border"])
-            canvas.create_text(
-                x,
-                bottom + 5,
-                text=str(mark),
-                anchor="n",
-                fill=PALETTE["muted"],
-                font=font(8, mono=True),
-            )
-        if rms is not None:
-            x_rms = to_x(rms)
-            if x_rms > left:
-                canvas.create_rectangle(
-                    left, top, x_rms, bottom, fill=PALETTE["progress"], outline=""
-                )
-        if peak is not None:
-            x_peak = to_x(peak)
-            canvas.create_line(
-                x_peak, top - 3, x_peak, bottom + 3, fill=PALETTE["text"], width=2
-            )
+        draw_vu_meter(canvas, rms, peak)
 
     def _draw_modal_progress(self, fraction: float) -> None:
         canvas = self._modal_progress_canvas
@@ -2503,7 +2633,10 @@ class App(tk.Tk):
             self._modal_after = None
 
     # ------------------------------------------------------------- telemetria
-    def _handle_live(self, payload: dict) -> None:
+    def _handle_live(self, payload) -> None:
+        pair = None
+        if isinstance(payload, tuple) and len(payload) == 2:
+            pair, payload = payload
         if not payload:
             return
         left = payload.get(0) or payload.get(1)
@@ -2519,13 +2652,27 @@ class App(tk.Tk):
                     var_rms.set(_fmt_db(rms))
                 if var_peak is not None:
                     var_peak.set(_fmt_db(peak))
+        live_rms = max(float(left[0]), float(right[0]))
+        live_peak = max(float(left[1]), float(right[1]))
         if self._modal is not None:
             try:
                 self._modal_rms_var.set(f"{_fmt_db(left[0])} dB")
                 self._modal_peak_var.set(f"{_fmt_db(left[1])} dB")
-                self._modal_vu_rms = max(float(left[0]), float(right[0]))
-                self._modal_vu_peak = max(float(left[1]), float(right[1]))
-                self._draw_modal_vu(self._modal_vu_rms, self._modal_vu_peak)
+                self._modal_vu_rms = live_rms
+                self._modal_vu_peak = live_peak
+                self._draw_modal_vu(live_rms, live_peak)
+            except Exception:  # noqa: BLE001
+                pass
+        selected = (
+            self.level_output_var.get() if hasattr(self, "level_output_var") else None
+        )
+        if pair is None or pair == selected:
+            try:
+                self._monitor_rms = live_rms
+                self._monitor_peak = live_peak
+                self.monitor_rms_var.set(f"{_fmt_db(live_rms)} dB")
+                self.monitor_peak_var.set(f"{_fmt_db(live_peak)} dB")
+                self._draw_monitor_vu()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -2612,7 +2759,7 @@ class App(tk.Tk):
                 self._handle(kind, payload)
         except queue.Empty:
             pass
-        self.after(100, self._poll)
+        self.after(25, self._poll)
 
     def _handle(self, kind: str, payload) -> None:
         if kind == "log":

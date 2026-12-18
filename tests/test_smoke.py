@@ -66,6 +66,11 @@ class CaptureTests(unittest.TestCase):
         args = run.call_args[0][0]
         self.assertEqual(args[0], "ffmpeg")
         self.assertEqual(args[args.index("-t") + 1], "4")
+        # buffer de 50 ms no dshow: o WAV cresce quase em tempo real para o VU
+        self.assertEqual(args[args.index("-audio_buffer_size") + 1], "50")
+        self.assertLess(
+            args.index("-audio_buffer_size"), args.index("-i")
+        )
         self.assertEqual(args[args.index("-flush_packets") + 1], "1")
         self.assertEqual(args[args.index("-avioflags") + 1], "direct")
         self.assertEqual(args[-1], str(path))

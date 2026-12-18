@@ -103,7 +103,7 @@ class GuiSmokeTests(unittest.TestCase):
         app, reason = _make_app()
         if app is None:
             self.skipTest(reason)
-        from nkqctone import i18n
+        from nkqctone import gui, i18n
 
         old = i18n._override
         i18n._override = "en"
@@ -126,11 +126,50 @@ class GuiSmokeTests(unittest.TestCase):
             self.assertAlmostEqual(app._modal_vu_rms, -12.3)
             self.assertAlmostEqual(app._modal_vu_peak, -3.2)
             self.assertGreater(len(app._modal_vu_canvas.find_all()), items_before)
+            # VU colorido: verde no nível normal, amarelo/vermelho em picos altos.
+            colors = {
+                app._modal_vu_canvas.itemcget(item, "fill")
+                for item in app._modal_vu_canvas.find_all()
+            }
+            self.assertIn(gui.VU_GREEN, colors)
+            app._handle_live({0: (-2.0, -0.4), 1: (-2.0, -0.4)})
+            colors = {
+                app._modal_vu_canvas.itemcget(item, "fill")
+                for item in app._modal_vu_canvas.find_all()
+            }
+            self.assertIn(gui.VU_RED, colors)
+            # O VU da tela principal acompanha a saída selecionada.
+            self.assertEqual(app.level_output_var.get(), "1+2")
+            self.assertAlmostEqual(app._monitor_rms, -2.0)
+            self.assertEqual(app.monitor_peak_var.get(), "-0.4 dB")
+            # Leitura de outra saída não mexe no VU principal.
+            app._handle_live(("3+4", {0: (-30.0, -20.0), 1: (-30.0, -20.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -2.0)
+            app._handle_live(("1+2", {0: (-25.0, -8.0), 1: (-25.0, -8.0)}))
+            self.assertAlmostEqual(app._monitor_rms, -25.0)
             app._close_modal()
             self.assertIsNone(app._modal)
             self.assertIsNone(app._modal_overlay)
         finally:
             i18n._override = old
+            app.destroy()
+
+    def test_level_output_selection(self):
+        from nkqctone import gui
+
+        app, reason = _make_app()
+        if app is None:
+            self.skipTest(reason)
+        try:
+            self.assertEqual(list(app.level_output_combo.cget("values")), list(gui.OUTPUT_PAIRS))
+            self.assertEqual(app.level_output_var.get(), "1+2")
+            app.level_output_var.set("5+6")
+            app._on_level_output_change()
+            pair, device = app._level_output()
+            self.assertEqual(pair, "5+6")
+            self.assertIn("5+6", device)
+            self.assertIn("5+6", app.status_var.get())
+        finally:
             app.destroy()
 
     def test_scene_table_shows_ref_and_gains(self):

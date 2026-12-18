@@ -52,7 +52,7 @@ def record(ffmpeg: str, device: str, seconds: float, path: str | Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     args = [
         "-hide_banner", "-y", "-loglevel", "error",
-        "-f", "dshow", "-i", f"audio={device}",
+        "-f", "dshow", "-audio_buffer_size", "50", "-i", f"audio={device}",
         "-t", str(seconds), "-ac", "1", "-ar", "48000",
         "-flush_packets", "1", "-avioflags", "direct", str(path),
     ]
