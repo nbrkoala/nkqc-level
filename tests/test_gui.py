@@ -43,14 +43,14 @@ class GuiSmokeTests(unittest.TestCase):
         finally:
             app.destroy()
 
-    def test_sidebar_menu_and_minimum_window_size(self):
+    def test_menus_without_sidebar_and_minimum_window_size(self):
         app, reason = _make_app()
         if app is None:
             self.skipTest(reason)
         try:
-            self.assertIn("leveling", app._nav_items)
-            for key in ("preset_layout", "catalog", "capture", "midi", "sessions", "settings"):
-                self.assertIn(key, app._nav_items)
+            # A barra lateral tinha itens que não abriam nada; foi removida.
+            self.assertFalse(hasattr(app, "_nav_items"))
+            self.assertNotIn("Catalog", app._menus)
             self.assertIn("File", app._menus)
             self.assertIn("Help", app._menus)
             self.assertEqual(app.minsize(), (1280, 760))
@@ -87,9 +87,11 @@ class GuiSmokeTests(unittest.TestCase):
     def test_timer_format(self):
         from nkqctone import gui
 
-        self.assertEqual(gui._fmt_timer(3.4), "00:03.4")
-        self.assertEqual(gui._fmt_timer(0.0), "00:00.0")
-        self.assertEqual(gui._fmt_timer(65.25), "01:05.2")
+        # Somente segundos, 2 dígitos, sem milissegundos (arredonda para cima).
+        self.assertEqual(gui._fmt_timer(3.4), "04")
+        self.assertEqual(gui._fmt_timer(3.0), "03")
+        self.assertEqual(gui._fmt_timer(0.0), "00")
+        self.assertEqual(gui._fmt_timer(65.25), "66")
 
     def test_taskbar_identity_constant(self):
         from nkqctone import gui
@@ -109,16 +111,21 @@ class GuiSmokeTests(unittest.TestCase):
             app._open_modal(["A", "B", "C", "D"])
             app.update()
             self.assertIsNotNone(app._modal)
-            self.assertEqual(app._modal.winfo_width(), 420)
+            self.assertEqual(app._modal.winfo_width(), 440)
+            self.assertFalse(hasattr(app, "_modal_queue_var"))
+            self.assertEqual(app._modal_scene_var.get(), "SCENE A")
             app._modal_set_stage("recording", "B", 2, 4, 3.0)
-            self.assertIn("B", app._modal_scene_var.get())
-            self.assertIn("[A, B, C, D]", app._modal_queue_var.get())
-            self.assertIn("2", app._modal_queue_var.get())
-            self.assertEqual(app._modal_timer_var.get(), "00:03.0")
+            self.assertEqual(app._modal_scene_var.get(), "SCENE B")
+            self.assertEqual(app._modal_timer_var.get(), "03")
+            items_before = len(app._modal_vu_canvas.find_all())
+            self.assertGreater(items_before, 0)
             app._handle_live({0: (-12.3, -3.2), 1: (-13.1, -4.0)})
             self.assertEqual(app._live_vars["out_l_rms"].get(), "-12.3")
             self.assertEqual(app._live_vars["in_r_peak"].get(), "-4.0")
             self.assertEqual(app._modal_rms_var.get(), "-12.3 dB")
+            self.assertAlmostEqual(app._modal_vu_rms, -12.3)
+            self.assertAlmostEqual(app._modal_vu_peak, -3.2)
+            self.assertGreater(len(app._modal_vu_canvas.find_all()), items_before)
             app._close_modal()
             self.assertIsNone(app._modal)
             self.assertIsNone(app._modal_overlay)

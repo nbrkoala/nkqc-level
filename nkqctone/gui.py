@@ -7,6 +7,7 @@ USB-HID e nivelamento é preservada.
 
 from __future__ import annotations
 
+import math
 import os
 import queue
 import shutil
@@ -234,10 +235,9 @@ def _fmt_db(value: float) -> str:
 
 
 def _fmt_timer(seconds: float) -> str:
+    """Segundos restantes com 2 dígitos, sem milissegundos (arredonda para cima)."""
     seconds = max(0.0, float(seconds))
-    minutes = int(seconds // 60)
-    rest = seconds - minutes * 60
-    return f"{minutes:02d}:{rest:04.1f}"
+    return f"{int(math.ceil(seconds)):02d}"
 
 
 def windows_dark_mode() -> bool:
@@ -479,7 +479,6 @@ class App(tk.Tk):
         self._build_footer()
         body = tk.Frame(self, bg=PALETTE["canvas"])
         body.pack(fill="both", expand=True)
-        self._build_sidebar(body)
         right = tk.Frame(body, bg=PALETTE["canvas"])
         right.pack(side="left", fill="both", expand=True)
         self._build_action_bar(right)
@@ -537,7 +536,6 @@ class App(tk.Tk):
                 ("Reload", self._direct_refresh),
             ],
         )
-        add_menu("Catalog", [("Tone Catalog", lambda: self._nav_click("catalog"))])
         add_menu("Capture", [("Test outputs", self.test_outputs)])
         add_menu("MIDI", [("Refresh ports", self.refresh_ports)])
         add_menu("Tools", [("Apply last leveling adjustments", self._direct_apply_levels)])
@@ -591,122 +589,6 @@ class App(tk.Tk):
         self.language_combo.bind("<<ComboboxSelected>>", lambda _e: self._change_language())
         self._label(row, text=i18n.tr("Language"), size=11, fg=PALETTE["muted"]).pack(
             side="right", padx=(0, 8), pady=12
-        )
-
-    def _build_sidebar(self, parent) -> None:
-        sidebar = tk.Frame(parent, bg=PALETTE["panel"], width=210)
-        sidebar.pack(side="left", fill="y")
-        sidebar.pack_propagate(False)
-        tk.Frame(sidebar, bg=PALETTE["border"], width=1).pack(side="right", fill="y")
-
-        self._nav_items: dict[str, tuple[tk.Frame, tk.Label, tk.Frame]] = {}
-        nav = tk.Frame(sidebar, bg=PALETTE["panel"])
-        nav.pack(side="top", fill="both", expand=True, padx=8, pady=10)
-        entries = [
-            ("leveling", "Leveling"),
-            ("preset_layout", "Preset Layout"),
-            ("catalog", "Tone Catalog"),
-            ("capture", "Capture & Audio"),
-            ("midi", "MIDI Mapping / MCP"),
-            ("sessions", "Sessions"),
-            ("settings", "Settings"),
-        ]
-        for key, label_key in entries:
-            row = tk.Frame(nav, bg=PALETTE["panel"], height=34, cursor="hand2")
-            row.pack(fill="x", pady=0)
-            row.pack_propagate(False)
-            marker = tk.Frame(row, bg=PALETTE["panel"], width=3)
-            marker.pack(side="left", fill="y")
-            label = tk.Label(
-                row,
-                text=i18n.tr(label_key),
-                bg=PALETTE["panel"],
-                fg=PALETTE["muted"],
-                font=font(12),
-                anchor="w",
-                padx=10,
-            )
-            label.pack(side="left", fill="both", expand=True)
-            for widget in (row, marker, label):
-                widget.bind("<Button-1>", lambda _e, k=key: self._nav_click(k))
-                widget.bind(
-                    "<Enter>",
-                    lambda _e, k=key: self._nav_hover(k, True),
-                )
-                widget.bind(
-                    "<Leave>",
-                    lambda _e, k=key: self._nav_hover(k, False),
-                )
-            self._nav_items[key] = (row, label, marker)
-        self._active_nav = "leveling"
-        self._set_active_nav("leveling")
-
-        summary = tk.Frame(sidebar, bg=PALETTE["panel"], height=96)
-        summary.pack(side="bottom", fill="x")
-        summary.pack_propagate(False)
-        tk.Frame(summary, bg=PALETTE["border"], height=1).pack(side="top", fill="x")
-        box = tk.Frame(summary, bg=PALETTE["panel"])
-        box.pack(fill="both", expand=True, padx=12, pady=4)
-        self._label(box, "Quad Cortex", size=12, weight="bold", anchor="w").pack(
-            fill="x"
-        )
-        self.side_usb_var = tk.StringVar(value=f"USB: {i18n.tr('Disconnected.')}")
-        self.side_fw_var = tk.StringVar(value="CorOS: —")
-        self.side_preset_var = tk.StringVar(value=i18n.tr("Preset: —"))
-        self.side_scene_var = tk.StringVar(value=i18n.tr("Current scene: —"))
-        for var in (
-            self.side_usb_var,
-            self.side_fw_var,
-            self.side_preset_var,
-            self.side_scene_var,
-        ):
-            self._label(box, textvariable=var, size=11, fg=PALETTE["muted"], anchor="w").pack(
-                fill="x"
-            )
-
-    def _nav_hover(self, key: str, entering: bool) -> None:
-        if key == self._active_nav:
-            return
-        item = self._nav_items.get(key)
-        if not item:
-            return
-        row, label, _marker = item
-        bg = PALETTE["hover"] if entering else PALETTE["panel"]
-        row.configure(bg=bg)
-        label.configure(bg=bg)
-
-    def _set_active_nav(self, key: str) -> None:
-        self._active_nav = key
-        for name, (row, label, marker) in self._nav_items.items():
-            active = name == key
-            bg = PALETTE["control"] if active else PALETTE["panel"]
-            row.configure(bg=bg)
-            label.configure(
-                bg=bg,
-                fg=PALETTE["text"] if active else PALETTE["muted"],
-                font=font(12, "bold" if active else "normal"),
-            )
-            marker.configure(bg=PALETTE["primary_border"] if active else bg)
-
-    def _nav_click(self, key: str) -> None:
-        if key == "leveling":
-            try:
-                self.notebook.select(0)
-            except Exception:  # noqa: BLE001
-                pass
-            self._set_active_nav("leveling")
-            return
-        names = {
-            "preset_layout": "Preset Layout",
-            "catalog": "Tone Catalog",
-            "capture": "Capture & Audio",
-            "midi": "MIDI Mapping / MCP",
-            "sessions": "Sessions",
-            "settings": "Settings",
-        }
-        section = i18n.tr(names.get(key, key))
-        self.status_var.set(
-            i18n.tr("{section}: available in the Leveling workspace.", section=section)
         )
 
     def _build_footer(self) -> None:
@@ -1785,7 +1667,6 @@ class App(tk.Tk):
         connected = self.direct is not None and self.direct.connected
         state = i18n.tr("Connected.") if connected else i18n.tr("Disconnected.")
         self.usb_status_var.set(f"USB: {state}")
-        self.side_usb_var.set(f"USB: {state}")
         port = self.port_var.get().strip()
         self.footer_conn_var.set(
             f"Quad Cortex: {state} · MIDI: {port if port else '—'}"
@@ -1832,9 +1713,6 @@ class App(tk.Tk):
         self.direct_preset_var.set(i18n.tr("Preset: —"))
         self.direct_scene_var.set(i18n.tr("Current scene: —"))
         self.direct_toggle_btn.configure(text=i18n.tr("Connect"))
-        self.side_fw_var.set("CorOS: —")
-        self.side_preset_var.set(i18n.tr("Preset: —"))
-        self.side_scene_var.set(i18n.tr("Current scene: —"))
         self.coros_status_var.set("CorOS: —")
         self._refresh_connection_labels()
         self._direct_chains = {}
@@ -1899,10 +1777,6 @@ class App(tk.Tk):
         letter = SCENES[scene] if scene is not None and 0 <= scene < len(SCENES) else "?"
         self.direct_scene_var.set(f"{i18n.tr('Scene')}: {letter}")
         self.coros_status_var.set(f"CorOS: {firmware}")
-        self.side_fw_var.set(f"CorOS: {firmware}")
-        shown_preset = preset if len(preset) <= 22 else preset[:21] + "…"
-        self.side_preset_var.set(f"{i18n.tr('Preset')}: {shown_preset}")
-        self.side_scene_var.set(f"{i18n.tr('Scene')}: {letter}")
         self._refresh_connection_labels()
         self._direct_blocks = data.get("blocks") or []
         self._direct_fill_grid(self._direct_blocks, data.get("chains"))
@@ -2343,7 +2217,7 @@ class App(tk.Tk):
         overlay.lift()
         self._modal_overlay = overlay
 
-        width, height = 420, 320
+        width, height = 440, 368
         card = tk.Toplevel(self)
         card.overrideredirect(True)
         card.transient(self)
@@ -2391,8 +2265,7 @@ class App(tk.Tk):
             value=i18n.tr("Waiting for scene change")
         )
         self._modal_scene_var = tk.StringVar(value="")
-        self._modal_queue_var = tk.StringVar(value="")
-        self._modal_timer_var = tk.StringVar(value="00:00.0")
+        self._modal_timer_var = tk.StringVar(value="00")
         self._modal_rms_var = tk.StringVar(value="—")
         self._modal_peak_var = tk.StringVar(value="—")
 
@@ -2409,20 +2282,18 @@ class App(tk.Tk):
             weight="bold",
             mono=True,
         ).pack(anchor="w", pady=(10, 0))
+        timer_row = tk.Frame(body, bg=PALETTE["panel"])
+        timer_row.pack(anchor="w", pady=(6, 0))
         self._label(
-            body,
-            textvariable=self._modal_queue_var,
-            size=11,
-            mono=True,
-            fg=PALETTE["muted"],
-        ).pack(anchor="w")
-        self._label(
-            body,
+            timer_row,
             textvariable=self._modal_timer_var,
-            size=30,
+            size=48,
             weight="bold",
             mono=True,
-        ).pack(anchor="w", pady=(10, 0))
+        ).pack(side="left")
+        self._label(
+            timer_row, "s", size=14, fg=PALETTE["muted"]
+        ).pack(side="left", anchor="s", pady=(0, 12), padx=(3, 0))
         progress = tk.Canvas(
             body,
             bg=PALETTE["track"],
@@ -2449,6 +2320,18 @@ class App(tk.Tk):
         self._label(
             tele, textvariable=self._modal_peak_var, size=12, mono=True
         ).pack(side="left")
+        vu = tk.Canvas(
+            body,
+            bg=PALETTE["panel"],
+            width=width - 44,
+            height=64,
+            highlightthickness=0,
+        )
+        vu.pack(anchor="w", pady=(8, 0))
+        self._modal_vu_canvas = vu
+        self._modal_vu_rms: float | None = None
+        self._modal_vu_peak: float | None = None
+        self._draw_modal_vu()
         self._button(
             body,
             i18n.tr("Stop measurement"),
@@ -2470,15 +2353,7 @@ class App(tk.Tk):
         self._modal_deadline = time.monotonic()
         if scenes:
             self._modal_scene_var.set(
-                i18n.tr("Scene {letter}", letter=scenes[0])
-            )
-            self._modal_queue_var.set(
-                i18n.tr(
-                    "Scene {current} of {total} [{queue}]",
-                    current=1,
-                    total=len(scenes),
-                    queue=", ".join(scenes),
-                )
+                i18n.tr("Scene {letter}", letter=scenes[0]).upper()
             )
         try:
             card.grab_set()
@@ -2511,6 +2386,7 @@ class App(tk.Tk):
                 setattr(self, attr, None)
         self._modal_progress_canvas = None
         self._modal_progress_fill = None
+        self._modal_vu_canvas = None
 
     def _modal_set_stage(
         self,
@@ -2531,20 +2407,66 @@ class App(tk.Tk):
             if stage == "waiting"
             else i18n.tr("Recording and measuring signal")
         )
-        self._modal_scene_var.set(i18n.tr("Scene {letter}", letter=scene))
-        self._modal_queue_var.set(
-            i18n.tr(
-                "Scene {current} of {total} [{queue}]",
-                current=index,
-                total=total,
-                queue=", ".join(self._modal_scene_list),
-            )
-        )
+        self._modal_scene_var.set(i18n.tr("Scene {letter}", letter=scene).upper())
         self._modal_timer_var.set(_fmt_timer(self._modal_duration))
-        if stage == "waiting":
-            self._modal_rms_var.set("—")
-            self._modal_peak_var.set("—")
+        self._modal_rms_var.set("—")
+        self._modal_peak_var.set("—")
+        self._modal_vu_rms = None
+        self._modal_vu_peak = None
+        self._draw_modal_vu()
         self._draw_modal_progress(0.0)
+
+    def _draw_modal_vu(
+        self, rms: float | None = None, peak: float | None = None
+    ) -> None:
+        """Desenha o VU meter do popup: barra de RMS (-60 a 0 dB) e marca de pico."""
+        canvas = getattr(self, "_modal_vu_canvas", None)
+        if canvas is None:
+            return
+        try:
+            if not canvas.winfo_exists():
+                return
+            width = float(canvas.cget("width"))
+        except Exception:  # noqa: BLE001
+            return
+        canvas.delete("all")
+        left, right = 14.0, width - 14.0
+        top, bottom = 8.0, 28.0
+        canvas.create_rectangle(
+            left,
+            top,
+            right,
+            bottom,
+            fill=PALETTE["track"],
+            outline=PALETTE["border"],
+        )
+
+        def to_x(db: float) -> float:
+            fraction = max(0.0, min(1.0, (float(db) + 60.0) / 60.0))
+            return left + (right - left) * fraction
+
+        for mark in (-60, -48, -36, -24, -12, -6, 0):
+            x = to_x(mark)
+            canvas.create_line(x, top, x, bottom, fill=PALETTE["border"])
+            canvas.create_text(
+                x,
+                bottom + 5,
+                text=str(mark),
+                anchor="n",
+                fill=PALETTE["muted"],
+                font=font(8, mono=True),
+            )
+        if rms is not None:
+            x_rms = to_x(rms)
+            if x_rms > left:
+                canvas.create_rectangle(
+                    left, top, x_rms, bottom, fill=PALETTE["progress"], outline=""
+                )
+        if peak is not None:
+            x_peak = to_x(peak)
+            canvas.create_line(
+                x_peak, top - 3, x_peak, bottom + 3, fill=PALETTE["text"], width=2
+            )
 
     def _draw_modal_progress(self, fraction: float) -> None:
         canvas = self._modal_progress_canvas
@@ -2601,6 +2523,9 @@ class App(tk.Tk):
             try:
                 self._modal_rms_var.set(f"{_fmt_db(left[0])} dB")
                 self._modal_peak_var.set(f"{_fmt_db(left[1])} dB")
+                self._modal_vu_rms = max(float(left[0]), float(right[0]))
+                self._modal_vu_peak = max(float(left[1]), float(right[1]))
+                self._draw_modal_vu(self._modal_vu_rms, self._modal_vu_peak)
             except Exception:  # noqa: BLE001
                 pass
 
