@@ -52,6 +52,43 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(rows[0]["delta_db"], 0.0)
 
 
+class CaptureTests(unittest.TestCase):
+    def test_record_flushes_in_realtime_for_live_meter(self):
+        from unittest import mock
+
+        from nkqctone import capture
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            capture.subprocess, "run"
+        ) as run:
+            path = Path(tmp) / "out.wav"
+            capture.record("ffmpeg", "Quad Cortex (1+2) (Quad Cortex)", 4, path)
+        args = run.call_args[0][0]
+        self.assertEqual(args[0], "ffmpeg")
+        self.assertEqual(args[args.index("-t") + 1], "4")
+        self.assertEqual(args[args.index("-flush_packets") + 1], "1")
+        self.assertEqual(args[args.index("-avioflags") + 1], "direct")
+        self.assertEqual(args[-1], str(path))
+
+    def test_live_levels_reads_in_progress_wav(self):
+        import struct
+
+        from nkqctone import gui
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.wav"
+            write_sine(path, freq=440, amp=0.5, seconds=0.5, sr=48000)
+            raw = bytearray(path.read_bytes())
+            data_idx = raw.index(b"data")
+            # ffmpeg ainda não finalizou o cabeçalho: tamanho = 0xFFFFFFFF
+            raw[data_idx + 4 : data_idx + 8] = struct.pack("<I", 0xFFFFFFFF)
+            path.write_bytes(bytes(raw))
+            levels = gui._live_levels(path)
+        self.assertIsNotNone(levels)
+        self.assertGreater(levels[0][0], -20.0)
+        self.assertGreater(levels[0][1], -12.0)
+
+
 class CatalogTests(unittest.TestCase):
     def test_add_pick_remove(self):
         cat = Catalog()

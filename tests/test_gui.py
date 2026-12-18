@@ -179,5 +179,99 @@ class GuiSmokeTests(unittest.TestCase):
             app.destroy()
 
 
+class SceneSelectionTests(unittest.TestCase):
+    def test_prefers_usb_hid_when_connected(self):
+        from nkqctone import gui
+
+        class Direct:
+            connected = True
+
+            def __init__(self):
+                self.calls = []
+
+            def set_scene(self, index):
+                self.calls.append(index)
+
+        class Controller:
+            def __init__(self):
+                self.calls = []
+
+            def scene(self, letter):
+                self.calls.append(letter)
+                return 0
+
+        direct, controller = Direct(), Controller()
+        logs = []
+        gui._select_scene(direct, controller, "C", logs.append)
+        self.assertEqual(direct.calls, [2])
+        self.assertEqual(controller.calls, [])
+        self.assertTrue(any("USB-HID" in line for line in logs))
+
+    def test_falls_back_to_midi_when_usb_fails(self):
+        from nkqctone import gui
+
+        class Direct:
+            connected = True
+
+            def __init__(self):
+                self.waited = []
+
+            def set_scene(self, index):
+                raise RuntimeError("usb falhou")
+
+            def wait_scene(self, index, timeout=3.0):
+                self.waited.append((index, timeout))
+                return True
+
+        class Controller:
+            def __init__(self):
+                self.calls = []
+
+            def scene(self, letter):
+                self.calls.append(letter)
+                return 2
+
+        direct, controller = Direct(), Controller()
+        gui._select_scene(direct, controller, "C")
+        self.assertEqual(controller.calls, ["C"])
+        self.assertEqual(direct.waited, [(2, 3.0)])
+
+    def test_midi_works_without_direct_and_errors_without_anything(self):
+        from nkqctone import gui
+
+        class Controller:
+            def __init__(self):
+                self.calls = []
+
+            def scene(self, letter):
+                self.calls.append(letter)
+                return 1
+
+        controller = Controller()
+        gui._select_scene(None, controller, "B")
+        self.assertEqual(controller.calls, ["B"])
+        with self.assertRaises(RuntimeError):
+            gui._select_scene(None, None, "B")
+
+    def test_unconfirmed_scene_raises(self):
+        from nkqctone import gui
+
+        class Direct:
+            connected = True
+
+            def set_scene(self, index):
+                raise RuntimeError("usb falhou")
+
+            def wait_scene(self, index, timeout=3.0):
+                return False
+
+        class Controller:
+            def scene(self, letter):
+                return 0
+
+        with self.assertRaises(RuntimeError):
+            gui._select_scene(Direct(), Controller(), "A")
+
+
 if __name__ == "__main__":
     unittest.main()

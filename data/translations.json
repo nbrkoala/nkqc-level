@@ -117,7 +117,9 @@
     "with sound": "com som",
     "{count} MIDI output port(s) found.": "{count} porta(s) MIDI de saída encontradas.",
     "{section}: available in the Leveling workspace.": "{section}: disponível na área de Nivelamento.",
-    "Scene {letter} change was not confirmed by the Quad Cortex.": "A troca para a cena {letter} não foi confirmada pelo Quad Cortex."
+    "Scene {letter} change was not confirmed by the Quad Cortex.": "A troca para a cena {letter} não foi confirmada pelo Quad Cortex.",
+    "Could not change to scene {letter} via USB: {error}": "Não consegui trocar para a cena {letter} via USB: {error}",
+    "Connect the Quad Cortex by USB or select a MIDI port to change scenes.": "Conecte o Quad Cortex por USB ou selecione uma porta MIDI para trocar de cena."
   },
   "es": {
     "Connect": "Conectar",
@@ -231,6 +233,8 @@
     "with sound": "con sonido",
     "{count} MIDI output port(s) found.": "Se encontraron {count} puerto(s) MIDI de salida.",
     "{section}: available in the Leveling workspace.": "{section}: disponible en el área de Nivelado.",
-    "Scene {letter} change was not confirmed by the Quad Cortex.": "El Quad Cortex no confirmó el cambio a la escena {letter}."
+    "Scene {letter} change was not confirmed by the Quad Cortex.": "El Quad Cortex no confirmó el cambio a la escena {letter}.",
+    "Could not change to scene {letter} via USB: {error}": "No se pudo cambiar a la escena {letter} por USB: {error}",
+    "Connect the Quad Cortex by USB or select a MIDI port to change scenes.": "Conecte el Quad Cortex por USB o seleccione un puerto MIDI para cambiar de escena."
   }
 }

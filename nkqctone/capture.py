@@ -42,13 +42,19 @@ def find_ffmpeg() -> str | None:
 
 
 def record(ffmpeg: str, device: str, seconds: float, path: str | Path) -> Path:
-    """Grava `seconds` segundos mono 48 kHz do dispositivo dshow em `path`."""
+    """Grava `seconds` segundos mono 48 kHz do dispositivo dshow em `path`.
+
+    `-flush_packets 1 -avioflags direct` fazem o WAV crescer em tempo real
+    durante a captura (o medidor de nível ao vivo lê o arquivo em andamento)
+    e o cabeçalho é finalizado corretamente quando o ffmpeg termina.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     args = [
         "-hide_banner", "-y", "-loglevel", "error",
         "-f", "dshow", "-i", f"audio={device}",
-        "-t", str(seconds), "-ac", "1", "-ar", "48000", str(path),
+        "-t", str(seconds), "-ac", "1", "-ar", "48000",
+        "-flush_packets", "1", "-avioflags", "direct", str(path),
     ]
     last_error: Exception | None = None
     for candidate in [ffmpeg] + [item for item in ffmpeg_candidates() if item != ffmpeg]:

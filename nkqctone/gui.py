@@ -148,6 +148,85 @@ def _live_levels(path: Path) -> dict[int, tuple[float, float]] | None:
         return None
 
 
+def _record_with_live(
+    ffmpeg: str,
+    device: str,
+    seconds: float,
+    path: Path,
+    post,
+    stop_event: threading.Event | None = None,
+) -> None:
+    """Grava com o medidor ao vivo: lê o WAV em crescimento e posta 'live'."""
+    stop_live = threading.Event()
+
+    def monitor() -> None:
+        while not stop_live.is_set():
+            if stop_event is not None and stop_event.is_set():
+                break
+            if path.exists():
+                data = _live_levels(path)
+                if data:
+                    post("live", data)
+            stop_live.wait(0.12)
+
+    threading.Thread(target=monitor, daemon=True).start()
+    try:
+        record(ffmpeg, device, seconds, path)
+    finally:
+        stop_live.set()
+
+
+def _select_scene(direct, controller, scene: str, log=None) -> None:
+    """Troca a cena ativa: USB-HID quando conectado, senão MIDI CC 43.
+
+    Com o controle direto (qc-mcp) a troca usa o protocolo do Cortex Control
+    (Scene UPDATE) e só retorna quando o QC confirma a nova cena. O CC 43 por
+    MIDI fica como reserva quando não há conexão USB-HID.
+    """
+    letter = str(scene).strip().upper()
+    if letter not in SCENES:
+        raise ValueError(f"cena inválida: {scene!r}")
+    index = SCENES.index(letter)
+    direct_error: Exception | None = None
+    if direct is not None and getattr(direct, "connected", False):
+        try:
+            direct.set_scene(index)
+            if log is not None:
+                log(f"Cena {letter}: trocada e confirmada via USB-HID")
+            return
+        except Exception as exc:  # noqa: BLE001 - tenta o MIDI como reserva
+            direct_error = exc
+            if log is not None:
+                log(f"Cena {letter}: troca via USB-HID falhou ({exc}); tentando MIDI")
+    if controller is None:
+        if direct_error is not None:
+            raise RuntimeError(
+                i18n.tr(
+                    "Could not change to scene {letter} via USB: {error}",
+                    letter=letter,
+                    error=direct_error,
+                )
+            )
+        raise RuntimeError(
+            i18n.tr(
+                "Connect the Quad Cortex by USB or select a MIDI port to change scenes."
+            )
+        )
+    value = controller.scene(letter)
+    if log is not None:
+        log(f"Cena {letter}: CC 43 = {value} enviado ao Quad Cortex")
+    if direct is not None and getattr(direct, "connected", False):
+        if not direct.wait_scene(index, timeout=3.0):
+            raise RuntimeError(
+                i18n.tr(
+                    "Scene {letter} change was not confirmed by the Quad Cortex.",
+                    letter=letter,
+                )
+            )
+        if log is not None:
+            log(f"Cena {letter}: troca confirmada via USB-HID")
+
+
 def _fmt_db(value: float) -> str:
     if value is None or value <= -99.9:
         return "—"
@@ -1947,6 +2026,7 @@ class App(tk.Tk):
             return
         workdir = Path(tempfile.gettempdir()) / "nkqctone-listen"
         workdir.mkdir(parents=True, exist_ok=True)
+        self.stop_event.clear()
         self._set_busy(True)
         self.set_status(i18n.tr("Testing outputs..."))
 
@@ -1955,7 +2035,8 @@ class App(tk.Tk):
                 lines = []
                 for pair, device in pairs:
                     path = workdir / f"teste-{pair.replace('+', '-')}.wav"
-                    record(ffmpeg, device, 2.0, path)
+                    path.unlink(missing_ok=True)
+                    _record_with_live(ffmpeg, device, 2.0, path, self.post, self.stop_event)
                     data = measure(str(path))
                     estado = (
                         i18n.tr("with sound")
@@ -1998,11 +2079,18 @@ class App(tk.Tk):
                 ),
             )
             return
+        direct_ready = self.direct is not None and self.direct.connected
+        port_index: int | None
         try:
             port_index = self._port_index()
         except midi.MidiError as exc:
-            messagebox.showerror("MIDI", str(exc))
-            return
+            if not direct_ready:
+                messagebox.showerror("MIDI", str(exc))
+                return
+            # Com o USB-HID conectado as cenas trocam pelo protocolo do QC,
+            # sem depender de porta MIDI.
+            port_index = None
+            self.log(f"MIDI indisponível ({exc}); trocando cenas via USB-HID.")
         outputs = self._selected_outputs()
         if not outputs:
             messagebox.showwarning(
@@ -2040,17 +2128,42 @@ class App(tk.Tk):
         self._close_modal()
         self.set_status(i18n.tr("Stopping after the current step..."))
 
-    def _session_worker(self, port_index: int, ffmpeg: str, params: dict) -> None:
+    def _session_worker(self, port_index: int | None, ffmpeg: str, params: dict) -> None:
         self._watch_pause = True
-        controller = midi.MidiController(
-            midi.WinMMBackend(port_index), channel=params["channel"]
-        )
-        try:
-            controller.open()
-        except midi.MidiError as exc:
+        direct = self.direct
+        direct_ready = direct is not None and direct.connected
+        controller = None
+        if port_index is not None:
+            controller = midi.MidiController(
+                midi.WinMMBackend(port_index), channel=params["channel"]
+            )
+            try:
+                controller.open()
+            except midi.MidiError as exc:
+                controller = None
+                if not direct_ready:
+                    self._watch_pause = False
+                    self.post(
+                        "error", i18n.tr("Could not open the MIDI port: {error}", error=exc)
+                    )
+                    return
+                self.log(f"MIDI indisponível ({exc}); trocando cenas via USB-HID.")
+        elif not direct_ready:
             self._watch_pause = False
-            self.post("error", i18n.tr("Could not open the MIDI port: {error}", error=exc))
+            self.post(
+                "error",
+                i18n.tr(
+                    "Connect the Quad Cortex by USB or select a MIDI port to change scenes."
+                ),
+            )
             return
+
+        home_scene: int | None = None
+        if direct is not None and direct.connected:
+            try:
+                home_scene = direct.current_scene()
+            except Exception:  # noqa: BLE001 - restauração é opcional
+                home_scene = None
 
         out_dir = Path(params["out"])
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -2097,18 +2210,7 @@ class App(tk.Tk):
                     params["settle"],
                 ),
             )
-            value = controller.scene(scene)
-            self.log(f"Cena {scene}: CC 43 = {value} enviado ao Quad Cortex")
-            direct = self.direct
-            if direct is not None and direct.connected:
-                if not direct.wait_scene(SCENES.index(scene), timeout=3.0):
-                    raise RuntimeError(
-                        i18n.tr(
-                            "Scene {letter} change was not confirmed by the Quad Cortex.",
-                            letter=scene,
-                        )
-                    )
-                self.log(f"Cena {scene}: troca confirmada via USB-HID")
+            _select_scene(direct, controller, scene, self.log)
 
         def capture_for(device: str, pair: str):
             def capture(scene: str) -> str:
@@ -2128,21 +2230,9 @@ class App(tk.Tk):
                         params["seconds"],
                     ),
                 )
-                stop_live = threading.Event()
-
-                def monitor() -> None:
-                    while not stop_live.is_set() and not self.stop_event.is_set():
-                        if path.exists():
-                            data = _live_levels(path)
-                            if data:
-                                self.post("live", data)
-                        stop_live.wait(0.12)
-
-                threading.Thread(target=monitor, daemon=True).start()
-                try:
-                    record(ffmpeg, device, params["seconds"], path)
-                finally:
-                    stop_live.set()
+                _record_with_live(
+                    ffmpeg, device, params["seconds"], path, self.post, self.stop_event
+                )
                 done["count"] += 1
                 self.post("progress", 100.0 * done["count"] / total)
                 return str(path)
@@ -2203,7 +2293,17 @@ class App(tk.Tk):
             )
             return
         finally:
-            controller.close()
+            if controller is not None:
+                controller.close()
+            if direct is not None and direct.connected and home_scene is not None:
+                try:
+                    if direct.current_scene() != home_scene:
+                        direct.set_scene(home_scene)
+                        self.log(
+                            f"Cena {SCENES[home_scene]}: cena inicial restaurada"
+                        )
+                except Exception as exc:  # noqa: BLE001 - restauração é opcional
+                    self.log(f"Não consegui restaurar a cena inicial: {exc}")
             self._watch_pause = False
 
         self.post("session", all_rows)
