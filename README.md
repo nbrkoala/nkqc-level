@@ -2,7 +2,7 @@
 
 Nivelador de volume das cenas do **Quad Cortex** (Neural DSP), com medição do áudio real pela USB.
 
-![NKQC Level](docs/screenshot.png)
+![NKQC Level](docs/screenshot3.png)
 
 O app troca de cena por USB-HID (via `qc-mcp`; sem conexão direta usa MIDI CC 43), grava a saída
 USB em tempo real (o medidor de nível ao vivo lê o WAV em crescimento), mede RMS/pico e calcula o
