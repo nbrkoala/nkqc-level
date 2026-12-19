@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+out/
+.venv/
+
+# Chaves e preferências do usuário - NUNCA publicar
+data/ai-key.txt
+data/ai-config.json
+data/settings.json
+*.log
+
+# Artefatos do build do executável/instalador
+build/
+dist/
+*.spec
