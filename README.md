@@ -7,11 +7,11 @@ Nivelador de volume das cenas do **Quad Cortex** (Neural DSP), com medição do 
 O app troca de cena por USB-HID (via `qc-mcp`; sem conexão direta usa MIDI CC 43), mantém um
 monitor contínuo da saída USB escolhida (o mesmo fluxo alimenta o VU meter e grava cada cena, sem
 lacunas durante a medição), mede RMS/pico e calcula o ajuste de cada cena tendo a cena mais alta
-como referência, com teto de pico (true peak 4x entre amostras) em **−0,6 dBFS**. O ajuste é
-aplicado, por cena, no **Volume da saída** (Lane Output Control, **−40 a +12 dB**) — padrão, sem
-precisar de bloco Gain — ou num bloco **Gain** escolhido no layout do preset; ao final a cena
-inicial é restaurada. Só a saída selecionada em *Output to level* é usada, sem fallback para
-outras saídas.
+como referência, com teto de pico (true peak 4x entre amostras) ajustável (**−20 dBFS** por
+padrão). O ajuste é aplicado, por cena, no **Volume da saída** (Lane Output Control, **−40 a
++12 dB**) — padrão, sem precisar de bloco Gain — ou num bloco **Gain** escolhido no layout do
+preset; ao final a cena inicial é restaurada. Só a saída selecionada em *Output to level* é
+usada, sem fallback para outras saídas.
 
 ## Requisitos
 
@@ -37,13 +37,16 @@ A área **Nivelamento** tem:
   pedaleira no USB (reconecta sozinho ao ligar/conectar); mostra preset, cena atual e firmware;
 - **Layout do preset 4×8** — usado no modo *Bloco Gain*: clique num espaço vazio para escolher
   onde entra o bloco Gain (no modo *Volume da saída* não é preciso escolher posição);
-- **Medição & Nivelamento** — telemetria de Input/Output (RMS e pico), cenas A–H, segundos por
-  cena, espera após trocar de cena, porta/canal MIDI, saídas USB para teste, botão *Testar
-  saídas*, tabela de resultados com barra de nível e ajuste por cena;
-- **Monitor de saída** — escolha a saída que será nivelada: individuais **1, 2, 3, 4, 5, 6, 7, 8**
-  ou estéreos **1+2, 3+4, 5+6, 7+8**; nas individuais o app captura só o canal L ou R do par USB
-  correspondente (sem somar o outro canal). O VU meter grande da tela principal fica ativo em
-  tempo integral assim que o QC conecta (e é reiniciado ao trocar a saída), em verde/amarelo/vermelho;
+- **Medição & Nivelamento** — cenas A–H, segundos por cena, espera após trocar de cena, porta/canal
+  MIDI, referência de nivelamento (alvo RMS fixo ou meio das cenas), alvo RMS e teto de pico
+  ajustáveis, tabela de resultados com barra de nível e ajuste por cena, botão *Testar saídas*
+  (testa somente a saída selecionada no dropdown *Output to level*) e botão *Aplicar ajustes*;
+- **Monitor de saída** — dropdown *Output to level* e VU meter grandes, sempre visíveis em
+  qualquer tamanho da janela (se precisar compactar, o layout do preset é a área que cede);
+  escolha a saída que será nivelada: individuais **1, 2, 3, 4, 5, 6, 7, 8** ou estéreos
+  **1+2, 3+4, 5+6, 7+8**; nas individuais o app captura só o canal L ou R do par USB
+  correspondente (sem somar o outro canal). O VU meter fica ativo em tempo integral assim que o
+  QC conecta (e é reiniciado ao trocar a saída), em verde/amarelo/vermelho;
 - **Iniciar medição** — abre um popup com a cena atual em caixa alta, o timer regressivo em
   segundos, a barra de progresso, os níveis RMS/pico e um VU meter colorido ao vivo, contínuo
   entre as etapas (sem zerar a cada troca de cena); a captura de cada cena usa o mesmo fluxo do
